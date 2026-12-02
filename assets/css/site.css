@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 720px) { .topnav a { display: none; } }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; min-height: 100svh; display: grid; align-items: start; justify-items: center; padding: max(100px, 13vh) 0 clamp(220px, 38vh, 440px); }
+.hero { position: relative; min-height: 100svh; display: grid; align-items: start; justify-items: center; padding: max(100px, 13vh) 0 calc(clamp(170px, 38vh, 440px) + 24px); }
 .hero-inner { position: relative; text-align: center; z-index: 1; }
 .eyebrow { color: var(--mute); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
 .hero h1 {
@@ -379,7 +379,7 @@ footer { background: rgba(5, 6, 11, .92); }
 #scene .moon { position: absolute; width: 54px; height: 54px; border-radius: 50%; translate: -50% -50%;
   background: radial-gradient(circle at 38% 36%, #fffaf0, #e8e1cf 55%, #cfc6b0);
   box-shadow: 0 0 40px 8px rgba(255, 244, 214, .25), 0 0 120px 30px rgba(255, 244, 214, .08); }
-#scene .city { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(220px, 38vh, 440px); }
+#scene .city { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(170px, 38vh, 440px); overflow: hidden; }
 #scene .win { opacity: .06; fill: #2a2f42; transition: opacity .5s, fill .5s; }
 #scene .win.on { opacity: .92; fill: var(--c, #ffd98a); }
 #scene .win.our { opacity: 1; transition: fill 1s; }
@@ -423,3 +423,47 @@ footer { background: rgba(5, 6, 11, .92); }
 .sound-btn .on-icon { display: none; }
 .sound-btn[aria-pressed="true"] .on-icon { display: block; }
 .sound-btn[aria-pressed="true"] .off-icon { display: none; }
+
+/* Hero text stays readable even where it meets the lit windows */
+.hero-inner::before { content: ""; position: absolute; inset: -40px 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(6, 7, 14, .55), transparent); }
+
+/* Short windows (laptops with the browser not maximised): a compact first screen above the city */
+@media (max-height: 760px) and (min-width: 721px) {
+  .hero { padding-top: 76px; }
+  .hero .chapter { margin-bottom: 10px; }
+  .hero .eyebrow { display: none; }
+  .hero h1 { font-size: clamp(36px, 9.5vh, 84px); margin: 6px 0 12px; }
+  .hero p.lead { font-size: 17px; max-width: 760px; }
+  .app-chips { margin-top: 16px; }
+  .app-chip img, .app-chip .hoh-chip { width: 28px; height: 28px; }
+  .app-chip { padding: 6px 14px 6px 6px; font-size: 15px; }
+  #scene .city { height: clamp(150px, 36vh, 440px); }
+  .hero { padding-bottom: calc(clamp(150px, 36vh, 440px) + 16px); }
+}
+@media (max-height: 540px) and (min-width: 721px) {
+  .hero p.lead { display: none; }
+  #scene .city { height: 44vh; }
+  .hero { padding-bottom: calc(44vh + 12px); }
+}
+
+/* Narrow screens: the top bar must fit next to the language and sound buttons */
+@media (max-width: 720px) {
+  .topbar { padding-inline: 14px; gap: 8px; }
+  .brand { font-size: 15px; gap: 8px; min-width: 0; }
+  .brand span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topnav { gap: 4px; flex: none; }
+  .lang { margin-left: 0; }
+  .lang button { padding: 4px 8px; }
+  .sound-btn { margin-left: 2px; width: 32px; height: 32px; }
+}
+@media (max-width: 720px) {
+  .hero { padding-top: 84px; }
+  .hero .eyebrow { display: none; }
+  .hero .chapter { margin-bottom: 8px; }
+  .hero h1 { margin: 8px 0 14px; }
+  .hero p.lead { font-size: 16px; }
+  .app-chips { margin-top: 20px; gap: 8px; }
+  .app-chip { padding: 5px 12px 5px 5px; font-size: 15px; }
+  .app-chip img, .app-chip .hoh-chip { width: 28px; height: 28px; }
+}

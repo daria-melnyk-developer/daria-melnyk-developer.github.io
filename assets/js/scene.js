@@ -17,6 +17,21 @@
     { x: 1080, w: 210, floors: 11, cols: 4, fh: 40 },
     { x: 1400, w: 180, floors: 6, cols: 3, fh: 42 }
   ];
+  // More houses beyond the edges of the view box, seen on wide windows
+  (function addSides() {
+    let r = 11;
+    const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (const [from, to] of [[-1500, 0], [1600, 3100]]) {
+      let x = from + 10;
+      while (x < to - 120) {
+        const w = 130 + Math.round(rand() * 130);
+        if (x + w > to - 10) break;
+        const cols = Math.max(2, Math.round(w / 48));
+        buildings.push({ x, w, floors: 4 + Math.round(rand() * 6), cols, fh: 40 + Math.round(rand() * 4) });
+        x += w + 20 + Math.round(rand() * 40);
+      }
+    }
+  })();
   const OUR = { building: 2, floor: 3, col: 6 }; // floor counted from the ground
   const warm = ['#ffd98a', '#ffe2a6', '#ffcf73', '#fff0cc', '#ffd98a', '#b9d4ff'];
   const group = document.getElementById('buildings');
@@ -94,6 +109,35 @@
     }
   });
 
+  (function farSides() {
+    const far = scene.querySelector('.far');
+    let r = 5;
+    const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (const [from, to] of [[-1500, 0], [1600, 3100]]) {
+      let d = `M${from} ${GROUND} `, x = from;
+      while (x < to) {
+        const w = 60 + rand() * 90, h = 120 + rand() * 170;
+        d += `V${GROUND - h} h${w.toFixed(0)} `;
+        x += w;
+      }
+      d += `V${GROUND} Z`;
+      el('path', { d }, far);
+    }
+  })();
+
+  // Portrait and normal windows: crop the sides and keep the full height.
+  // Wide, short windows: show the whole height (the Motherland's sword included); the side houses fill the rest.
+  const city = scene.querySelector('.city');
+  function fit() {
+    const r = city.getBoundingClientRect();
+    const wide = r.width / r.height > 1600 / 640;
+    city.setAttribute('preserveAspectRatio', wide ? 'xMidYMax meet' : 'xMidYMax slice');
+    // Houses outside the view box are drawn only when they're needed; on phones they'd widen the page
+    city.style.overflow = wide ? 'visible' : 'hidden';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
   /* ---------- Time of day: one key frame per chapter ---------- */
   // sky top, sky bottom, night (stars and moon), lit windows share, our window colour, dawn glow
   const frames = [
@@ -138,7 +182,7 @@
     moon.style.left = lerp(a.moonX, b.moonX, t) + '%';
     // On phones the text fills the upper half, so the moon stays close to the top edge
     const my = lerp(a.moonY, b.moonY, t);
-    moon.style.top = (window.innerWidth < 720 ? 10 + my * .3 : my) + '%';
+    moon.style.top = (window.innerWidth < 720 ? 8 + my * .1 : my) + '%';
 
     const lit = lerp(val(a, 'lit'), val(b, 'lit'), t);
     for (const w of windows) {

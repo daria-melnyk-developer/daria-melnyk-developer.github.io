@@ -1,0 +1,393 @@
+/* Daria Melnyk — site behaviour: language switch, reveal on scroll and the three interactive app scenes. */
+(() => {
+  'use strict';
+
+  // App Store link for WattNow. Set it once the app's App Store ID is known; while it's null the badge stays hidden.
+  const WATTNOW_APP_STORE = null; // e.g. 'https://apps.apple.com/app/id0000000000'
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  /* ---------------- Language ---------------- */
+  const dict = window.I18N;
+  const stored = localStorage.getItem('lang');
+  const urlLang = new URLSearchParams(location.search).get('lang');
+  let lang = urlLang || stored || ((navigator.language || 'en').toLowerCase().startsWith('uk') ? 'uk' : 'en');
+  if (!dict[lang]) lang = 'en';
+
+  const t = (key, vars = {}) => {
+    const s = (dict[lang] && dict[lang][key]) ?? dict.en[key] ?? key;
+    return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  };
+
+  const listeners = [];
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    $$('[data-src-en]').forEach(img => { img.src = img.dataset[lang === 'uk' ? 'srcUk' : 'srcEn']; });
+    $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    listeners.forEach(fn => fn());
+    if (window.Scene) window.Scene.remeasure();
+  }
+  $$('.lang button').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    localStorage.setItem('lang', lang);
+    applyLang();
+  }));
+
+  /* ---------------- Reveal on scroll ---------------- */
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  /* ---------------- Sound: a light switch, only after the visitor turns it on ---------------- */
+  const Sound = (() => {
+    const btn = $('#sound');
+    let on = localStorage.getItem('sound') === 'on';
+    let ac = null;
+    const ctx = () => (ac ||= new (window.AudioContext || window.webkitAudioContext)());
+    function sync() {
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', t('sound'));
+      btn.title = t('sound');
+    }
+    function click(at) {
+      // Two short noise bursts through a band-pass filter: the snap of a wall switch
+      const c = ctx(), len = Math.floor(c.sampleRate * 0.03);
+      const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+      [0, 0.045].forEach((off, k) => {
+        const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+        src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = k ? 1800 : 2600; bp.Q.value = 1.4;
+        g.gain.value = k ? 0.35 : 0.6;
+        src.connect(bp).connect(g).connect(c.destination);
+        src.start(at + off);
+      });
+    }
+    function hum(at, down) {
+      // The fridge and the router going quiet, or waking up again
+      const c = ctx(), o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(down ? 100 : 45, at);
+      o.frequency.exponentialRampToValueAtTime(down ? 38 : 100, at + 0.9);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.08, at + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 1);
+      o.connect(g).connect(c.destination);
+      o.start(at); o.stop(at + 1.05);
+    }
+    function play(down) {
+      if (!on) return;
+      const c = ctx();
+      if (c.state === 'suspended') c.resume();
+      const now = c.currentTime + 0.02;
+      click(now);
+      hum(now + 0.05, down);
+    }
+    btn && btn.addEventListener('click', () => {
+      on = !on;
+      localStorage.setItem('sound', on ? 'on' : 'off');
+      sync();
+      if (on) play(false);
+    });
+    listeners.push(sync);
+    return { play };
+  })();
+
+  /* ---------------- WattNow: power outage simulation ---------------- */
+  (function wattnow() {
+    const section = $('#wattnow');
+    if (!section) return;
+    if (WATTNOW_APP_STORE) { const a = $('#w-appstore'); a.href = WATTNOW_APP_STORE; a.hidden = false; }
+
+    const CAPACITY_KWH = 5.12;      // Marstek Venus E
+    const LOAD_W = 410;             // house load on the backup output
+    const SPEED = 900;              // simulated seconds per real second while on battery (15 min per second)
+    const ring = $('#w-ring'), C = 2 * Math.PI * 50;
+    const toast = $('#w-toast');
+    let outage = false, charge = 1, outageStart = 0, simElapsed = 0, lastTick = 0, toastTimer = 0, raf = 0;
+
+    const fmtDur = sec => {
+      sec = Math.max(0, Math.round(sec));
+      const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+      if (hh) return `${hh} ${t('unit.h')} ${String(mm).padStart(2, '0')} ${t('unit.m')}`;
+      if (mm) return `${mm} ${t('unit.m')} ${String(ss).padStart(2, '0')} ${t('unit.s')}`;
+      return `${ss} ${t('unit.s')}`;
+    };
+
+    function render() {
+      const pct = Math.round(charge * 100);
+      ring.style.strokeDashoffset = String(C * (1 - charge));
+      $('#w-pct').textContent = pct + '%';
+      $('#w-kwh').textContent = (CAPACITY_KWH * charge).toFixed(2).replace('.', lang === 'uk' ? ',' : '.') + ' ' + t('unit.kwh');
+      $('#w-grid-w').textContent = (outage ? 0 : LOAD_W) + ' ' + t('unit.w');
+      $('#w-home-w').textContent = LOAD_W + ' ' + t('unit.w');
+      $('#w-backup').textContent = LOAD_W + ' ' + t('unit.w');
+      $('#w-out').textContent = outage ? fmtDur(simElapsed) : '—';
+      const hoursLeft = (CAPACITY_KWH * charge * 1000) / LOAD_W;
+      $('#w-left').textContent = outage ? '≈ ' + fmtDur(hoursLeft * 3600) : '—';
+      $('#w-status').textContent = t(outage ? 'w.onBattery' : 'w.onGrid');
+      $('#w-toggle-label').textContent = t(outage ? 'w.turnOn' : 'w.turnOff');
+      const tag = section.querySelector('.tagline');
+      tag.innerHTML = t(outage ? 'w.taglineOut' : 'w.tagline');
+    }
+
+    function notify(title, body) {
+      $('#w-toast-title').textContent = title;
+      $('#w-toast-body').textContent = body;
+      toast.classList.remove('show');
+      void toast.offsetWidth;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+    }
+
+    function tick(now) {
+      if (!outage) return;
+      const dt = Math.min(.25, (now - lastTick) / 1000);
+      lastTick = now;
+      simElapsed += dt * SPEED;
+      charge = Math.max(.08, charge - (LOAD_W * dt * SPEED / 3600) / (CAPACITY_KWH * 1000));
+      render();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function recharge() {
+      // After the power comes back the station charges up again, a bit faster than real life
+      if (outage || charge >= 1) return;
+      charge = Math.min(1, charge + .02);
+      render();
+      setTimeout(recharge, 120);
+    }
+
+    function setOutage(v) {
+      if (v === outage) return;
+      outage = v;
+      if (window.Scene) window.Scene.setOutage(outage);
+      Sound.play(outage);
+      section.classList.toggle('outage', outage);
+      if (outage) {
+        simElapsed = 0;
+        lastTick = performance.now();
+        notify(t('w.lostTitle'), t('w.lostBody', { pct: Math.round(charge * 100) }));
+        raf = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(raf);
+        notify(t('w.backTitle'), t('w.backBody', { dur: fmtDur(simElapsed) }));
+        setTimeout(recharge, 600);
+      }
+      render();
+    }
+
+    let touched = false;
+    $('#w-toggle').addEventListener('click', () => { touched = true; setOutage(!outage); });
+
+    // The story: when the WattNow chapter comes into view, the power goes out on its own, once
+    new IntersectionObserver((entries, obs) => {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      setTimeout(() => { if (!touched) setOutage(true); }, 900);
+    }, { threshold: 0.6 }).observe($('.energy', section));
+
+    listeners.push(render);
+  })();
+
+  /* ---------------- Readly: reading plan (same rules as ReadingPlanCalculator) ---------------- */
+  (function readly() {
+    const total = $('#r-total'), current = $('#r-current'), date = $('#r-date');
+    if (!total) return;
+    const DAY = 86400000;
+    const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const today = startOfDay(new Date());
+    date.value = iso(new Date(today.getTime() + 12 * DAY));
+    date.min = iso(today);
+
+    const fmtDate = (d, withWeekday) => d.toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-US',
+      withWeekday ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
+
+    function render() {
+      const T = Math.max(1, Math.min(5000, parseInt(total.value, 10) || 1));
+      const done = Math.max(0, Math.min(T, parseInt(current.value, 10) || 0));
+      const ring = $('#r-ring'), C = 2 * Math.PI * 42;
+      const frac = done / T;
+      ring.style.strokeDashoffset = String(C * (1 - frac));
+      $('#r-pct').textContent = Math.round(frac * 100) + '%';
+
+      const list = $('#r-days'), note = $('#r-note'), perDay = $('#r-perday');
+      list.innerHTML = '';
+      note.textContent = '';
+      const remaining = T - done;
+
+      if (remaining <= 0) {
+        perDay.innerHTML = `${t('r.done')}`;
+        renderStreak(true);
+        return;
+      }
+      if (!date.value) {
+        perDay.innerHTML = `${t('r.left', { n: remaining })}<small>${t('r.noDate')}</small>`;
+        return;
+      }
+      const [y, m, d] = date.value.split('-').map(Number);
+      const target = new Date(y, m - 1, d);
+      const remainingDays = Math.round((target - today) / DAY) + 1;
+      if (remainingDays <= 0) {
+        perDay.innerHTML = `${t('r.left', { n: remaining })}<small>${t('r.past')}</small>`;
+        return;
+      }
+
+      // ReadingGoalCalculator: dailyTarget = ceil(remaining / remainingDays)
+      const daily = Math.ceil(remaining / remainingDays);
+      perDay.innerHTML = `${daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily })}<small>${t('r.until', { date: fmtDate(target) })} · ${t('r.left', { n: remaining })}</small>`;
+
+      // Today's row, then the rest spread evenly with the remainder on the first days (futureDays)
+      const rows = [];
+      const todayEnd = remainingDays <= 1 ? T : Math.min(T, done + daily);
+      rows.push({ day: today, a: done + 1, b: todayEnd, today: true });
+      const left = T - todayEnd, days = remainingDays - 1;
+      if (left > 0 && days > 0) {
+        const base = Math.floor(left / days), extra = left % days;
+        let next = todayEnd + 1;
+        for (let i = 1; i <= days; i++) {
+          const units = base + (i <= extra ? 1 : 0);
+          if (units <= 0) continue;
+          rows.push({ day: new Date(today.getTime() + i * DAY), a: next, b: next + units - 1 });
+          next += units;
+        }
+      }
+      rows.forEach((r, i) => {
+        const li = document.createElement('li');
+        const finish = r.b >= T;
+        li.className = (r.today ? 'today ' : '') + (finish ? 'finish' : '');
+        li.style.animationDelay = Math.min(i, 12) * 35 + 'ms';
+        const pages = r.a === r.b ? t('r.pagesOne', { a: r.a }) : t('r.pages', { a: r.a, b: r.b });
+        li.innerHTML = `<span class="d">${r.today ? t('r.today') : fmtDate(r.day, true)}</span><span class="p">${pages}</span><span class="n">${finish ? '🏁 ' + t('r.finish') : '+' + (r.b - r.a + 1)}</span>`;
+        list.appendChild(li);
+      });
+      renderStreak(false);
+    }
+
+    function renderStreak() {
+      let el = $('.streak');
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'streak';
+        el.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 14; i++) el.appendChild(document.createElement('span'));
+        $('.planner').appendChild(el);
+      }
+      [...el.children].forEach((s, i) => s.classList.toggle('on', i < 12));
+    }
+
+    [total, current, date].forEach(el => el.addEventListener('input', render));
+    listeners.push(render);
+  })();
+
+  /* ---------------- Heroes of Hire: realm map and question card ---------------- */
+  (function heroes() {
+    const map = $('#h-map');
+    if (!map) return;
+    const topics = window.HOH_TOPICS;
+    const card = $('#h-card');
+    let current = 1, xp = 35, level = 3;
+
+    function castleSVG(tp) {
+      const floors = tp.floors, fh = 16, top = 112 - floors * fh;
+      let wins = '';
+      for (let f = 0; f < floors; f++) {
+        const lit = (f + 1) / floors <= tp.mastery / 100 + .001 ? 1 : .14;
+        const y = 112 - (f + 1) * fh + 5;
+        wins += `<rect class="win" x="31" y="${y}" width="7" height="8" rx="1.5" opacity="${lit}"/><rect class="win" x="46" y="${y}" width="7" height="8" rx="1.5" opacity="${lit}"/>`;
+      }
+      return `<svg viewBox="0 0 84 120" aria-hidden="true">
+        <path class="flag" d="M42 ${top - 26} h14 l-4 5 l4 5 h-14 z"/>
+        <path d="M42 ${top - 26} V ${top - 6}" stroke="#a9aed0" stroke-width="1.5"/>
+        <path class="roof" d="M20 ${top} L42 ${top - 8} L64 ${top} Z"/>
+        <path class="stone" d="M22 ${top} h40 v${112 - top} h-40 z"/>
+        <path class="stone" d="M10 82 h12 v30 h-12 z M62 82 h12 v30 h-12 z"/>
+        <path class="stone" d="M10 82 v-6 h4 v4 h4 v-4 h4 v6 M62 82 v-6 h4 v4 h4 v-4 h4 v6"/>
+        ${wins}
+        <path d="M36 112 v-10 a6 6 0 0 1 12 0 v10" fill="#0f1226"/>
+      </svg>`;
+    }
+
+    topics.forEach((tp, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'castle';
+      b.dataset.i = i;
+      b.innerHTML = castleSVG(tp) + `<span class="c-name"></span>`;
+      b.addEventListener('click', () => select(i));
+      map.appendChild(b);
+    });
+
+    function renderSkills() {
+      const list = $('#h-skills');
+      list.innerHTML = '';
+      topics.slice(0, 5).forEach(tp => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${tp.name[lang]}</span><span class="bar"><i style="width:${tp.mastery}%"></i></span>`;
+        list.appendChild(li);
+      });
+    }
+
+    function renderStats() {
+      $('#h-lvl').textContent = t('h.level', { n: level });
+      $('#h-xp').textContent = `${xp} / 100 XP`;
+      $('#h-xpbar').style.width = xp + '%';
+    }
+
+    function select(i) {
+      current = i;
+      const tp = topics[i];
+      const wasFlipped = card.classList.contains('flipped');
+      card.classList.remove('flipped');
+      $$('.castle', map).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+      // Wait for the card to turn back before swapping the text, so the answer doesn't flash
+      setTimeout(() => {
+        $('#h-topic').textContent = tp.name[lang];
+        $('#h-level').textContent = tp.level;
+        $('#h-q').innerHTML = tp.q[lang];
+        $('#h-a').innerHTML = tp.a[lang];
+      }, wasFlipped ? 350 : 0);
+    }
+
+    function render() {
+      $$('.castle', map).forEach((b, i) => { b.querySelector('.c-name').textContent = topics[i].name[lang]; });
+      renderSkills();
+      renderStats();
+      select(current);
+    }
+
+    $('#h-reveal').addEventListener('click', () => card.classList.add('flipped'));
+    $('#h-back').addEventListener('click', () => card.classList.remove('flipped'));
+    $('#h-next').addEventListener('click', () => select((current + 1) % topics.length));
+    $('#h-knew').addEventListener('click', e => {
+      const tp = topics[current];
+      tp.mastery = Math.min(100, tp.mastery + 15);
+      xp += 10;
+      if (xp >= 100) { xp -= 100; level += 1; }
+      const pop = document.createElement('span');
+      pop.className = 'xp-pop';
+      pop.textContent = '+10 XP';
+      const r = e.currentTarget.getBoundingClientRect(), host = card.getBoundingClientRect();
+      pop.style.left = (r.left - host.left + r.width / 2 - 30) + 'px';
+      pop.style.top = (r.top - host.top - 10) + 'px';
+      card.appendChild(pop);
+      setTimeout(() => pop.remove(), 1100);
+      const btn = map.children[current];
+      btn.innerHTML = castleSVG(tp) + `<span class="c-name">${tp.name[lang]}</span>`;
+      btn.setAttribute('aria-pressed', 'true');
+      renderSkills();
+      renderStats();
+      setTimeout(() => select((current + 1) % topics.length), 900);
+    });
+
+    listeners.push(render);
+  })();
+
+  applyLang();
+})();

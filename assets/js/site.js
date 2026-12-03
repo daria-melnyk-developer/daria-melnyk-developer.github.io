@@ -3,7 +3,7 @@
   'use strict';
 
   // App Store link for WattNow. Set it once the app's App Store ID is known; while it's null the badge stays hidden.
-  const WATTNOW_APP_STORE = null; // e.g. 'https://apps.apple.com/app/id0000000000'
+  const WATTNOW_APP_STORE = 'https://apps.apple.com/app/id6834900654';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];

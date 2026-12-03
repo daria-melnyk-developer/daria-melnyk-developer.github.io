@@ -264,7 +264,7 @@
         li.className = (r.today ? 'today ' : '') + (finish ? 'finish' : '');
         li.style.animationDelay = Math.min(i, 12) * 35 + 'ms';
         const pages = r.a === r.b ? t('r.pagesOne', { a: r.a }) : t('r.pages', { a: r.a, b: r.b });
-        li.innerHTML = `<span class="d">${r.today ? t('r.today') : fmtDate(r.day, true)}</span><span class="p">${pages}</span><span class="n">${finish ? '🏁 ' + t('r.finish') : '+' + (r.b - r.a + 1)}</span>`;
+        li.innerHTML = `<span class="d">${r.today ? t('r.today') : fmtDate(r.day, true)}</span><span class="p">${pages}</span><span class="n">${finish ? t('r.finish') : '+' + (r.b - r.a + 1)}</span>`;
         list.appendChild(li);
       });
       renderStreak(false);

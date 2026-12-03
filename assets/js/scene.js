@@ -139,13 +139,14 @@
   window.addEventListener('resize', fit);
 
   /* ---------- Time of day: one key frame per chapter ---------- */
-  // sky top, sky bottom, night (stars and moon), lit windows share, our window colour, dawn glow
+  // sky top, sky bottom, night (stars and moon), lit windows share, our window colour, dawn glow,
+  // moon: arc = how far along its path across the sky (0 rising in the east, 1 setting in the west), phase = lit share
   const frames = [
-    { sel: '.hero', sky1: '#161b40', sky2: '#a5523f', night: .35, lit: .72, our: '#ffd98a', dawn: 0, moonX: 78, moonY: 30, pose: null },
-    { sel: '#wattnow', sky1: '#0a0e27', sky2: '#2a2452', night: .8, lit: .72, litOut: .02, our: '#ffd98a', ourOut: '#ffb020', dawn: 0, moonX: 66, moonY: 18, pose: 'phone' },
-    { sel: '#readly', sky1: '#05070f', sky2: '#0f1a26', night: 1, lit: .03, our: '#ffcf7a', dawn: 0, moonX: 50, moonY: 12, pose: 'book' },
-    { sel: '#heroes', sky1: '#04050c', sky2: '#171a38', night: 1, lit: .015, our: '#a38eff', dawn: 0, moonX: 34, moonY: 16, pose: 'laptop' },
-    { sel: '#about', sky1: '#1a2346', sky2: '#d98a55', night: .12, lit: .4, our: '#ffe2a8', dawn: 1, moonX: 20, moonY: 34, pose: null }
+    { sel: '.hero', sky1: '#161b40', sky2: '#a5523f', night: .45, lit: .72, our: '#ffd98a', dawn: 0, arc: .06, phase: .38, pose: null },
+    { sel: '#wattnow', sky1: '#0a0e27', sky2: '#2a2452', night: .8, lit: .72, litOut: .02, our: '#ffd98a', ourOut: '#ffb020', dawn: 0, arc: .3, phase: .55, pose: 'phone' },
+    { sel: '#readly', sky1: '#05070f', sky2: '#0f1a26', night: 1, lit: .03, our: '#ffcf7a', dawn: 0, arc: .5, phase: .75, pose: 'book' },
+    { sel: '#heroes', sky1: '#04050c', sky2: '#171a38', night: 1, lit: .015, our: '#a38eff', dawn: 0, arc: .7, phase: .92, pose: 'laptop' },
+    { sel: '#about', sky1: '#1a2346', sky2: '#d98a55', night: .3, lit: .4, our: '#ffe2a8', dawn: 1, arc: 1.06, phase: 1, pose: null }
   ];
   let outage = false;
   let anchors = [];
@@ -167,6 +168,59 @@
   const sky = scene.querySelector('.sky'), dawn = scene.querySelector('.dawn-glow'), moon = scene.querySelector('.moon');
   let night = .35;
 
+  /* ---------- The moon ---------- */
+  // Seas and craters, then a clip path that leaves only the lit part. The dark side stays faintly visible (earthshine).
+  const R = 30;
+  moon.innerHTML = `<svg viewBox="-120 -120 240 240" width="100%" height="100%" aria-hidden="true">
+    <defs>
+      <radialGradient id="mHalo"><stop offset="0" stop-color="#fff4d6" stop-opacity=".26"/><stop offset=".35" stop-color="#fff4d6" stop-opacity=".08"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mFace" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffbf2"/><stop offset=".6" stop-color="#ece4d0"/><stop offset="1" stop-color="#cbc1a8"/></radialGradient>
+      <clipPath id="mLit"><path/></clipPath>
+    </defs>
+    <circle class="halo" r="120" fill="url(#mHalo)"/>
+    <g class="body">
+      <circle r="${R}" fill="#3a4062" opacity=".32"/>
+      <g class="lit" clip-path="url(#mLit)">
+        <circle r="${R}" fill="url(#mFace)"/>
+        <g fill="#a69c84" opacity=".42">
+          <ellipse cx="-9" cy="-9" rx="10" ry="8"/><ellipse cx="5" cy="-13" rx="6" ry="5"/>
+          <ellipse cx="7" cy="1" rx="7" ry="6"/><ellipse cx="-4" cy="9" rx="8" ry="6"/><ellipse cx="-17" cy="3" rx="4" ry="5"/>
+        </g>
+        <g fill="none" stroke="#b3a98f" stroke-width="1" opacity=".55">
+          <circle cx="2" cy="20" r="3.2"/><circle cx="15" cy="13" r="2.2"/><circle cx="-14" cy="17" r="1.8"/><circle cx="18" cy="-8" r="1.6"/>
+        </g>
+      </g>
+    </g>
+  </svg>`;
+  const moonClip = moon.querySelector('clipPath path'), moonHalo = moon.querySelector('.halo');
+  // Lit part: the limb on the right plus the terminator, a half ellipse whose width follows the phase
+  const phasePath = f => {
+    const rx = (R * Math.abs(1 - 2 * f)).toFixed(2);
+    return `M0 ${-R} A${R} ${R} 0 0 1 0 ${R} A${rx} ${R} 0 0 ${f > .5 ? 1 : 0} 0 ${-R} Z`;
+  };
+  const moonTarget = { arc: frames[0].arc, phase: frames[0].phase }, moonNow = { ...moonTarget };
+  let lastPhase = -1;
+  function drawMoon(time) {
+    if (reduceMotion) Object.assign(moonNow, moonTarget);
+    else {
+      // Glide towards the scroll position instead of jumping with it
+      moonNow.arc += (moonTarget.arc - moonNow.arc) * .045;
+      moonNow.phase += (moonTarget.phase - moonNow.phase) * .045;
+    }
+    const W = window.innerWidth, H = window.innerHeight, phone = W < 720;
+    const a = moonNow.arc;
+    // A low arc: up from the roofs in the east, highest at midnight, down behind the houses in the west
+    let y = 13 + 60 * (2 * a - 1) ** 2;
+    if (phone) y = 6 + (y - 13) * .16; // text fills the upper half on phones: the moon stays near the top
+    let x = (phone ? 78 - 58 * a : 86 - 74 * a) * W / 100, top = y * H / 100;
+    if (!reduceMotion) { x += Math.sin(time / 9000) * 14; top += Math.sin(time / 5200) * 6; } // a slow float
+    const size = moon.offsetWidth;
+    moon.style.transform = `translate(${(x - size / 2).toFixed(1)}px, ${(top - size / 2).toFixed(1)}px) rotate(-24deg)`;
+    moon.style.opacity = Math.min(1, night * 1.15).toFixed(3);
+    moonHalo.style.opacity = (.35 + .65 * moonNow.phase).toFixed(3);
+    if (Math.abs(moonNow.phase - lastPhase) > .002) { lastPhase = moonNow.phase; moonClip.setAttribute('d', phasePath(moonNow.phase)); }
+  }
+
   function update() {
     const y = window.scrollY + window.innerHeight * 0.5;
     let i = 0;
@@ -178,11 +232,9 @@
     sky.style.background = `linear-gradient(180deg, ${mix(a.sky1, b.sky1, t)} 0%, ${mix(a.sky2, b.sky2, t)} 100%)`;
     night = lerp(a.night, b.night, t);
     dawn.style.opacity = lerp(a.dawn, b.dawn, t);
-    moon.style.opacity = night;
-    moon.style.left = lerp(a.moonX, b.moonX, t) + '%';
-    // On phones the text fills the upper half, so the moon stays close to the top edge
-    const my = lerp(a.moonY, b.moonY, t);
-    moon.style.top = (window.innerWidth < 720 ? 8 + my * .1 : my) + '%';
+    moonTarget.arc = lerp(a.arc, b.arc, t);
+    moonTarget.phase = lerp(a.phase, b.phase, t);
+    if (reduceMotion) drawMoon(0);
 
     const lit = lerp(val(a, 'lit'), val(b, 'lit'), t);
     for (const w of windows) {
@@ -224,6 +276,7 @@
   let mx = 0, my = 0;
   window.addEventListener('pointermove', e => { mx = e.clientX / cw - .5; my = e.clientY / ch - .5; }, { passive: true });
   function drawStars(time) {
+    drawMoon(time);
     ctx.clearRect(0, 0, cw, ch);
     if (night > 0.02) {
       for (const s of stars) {

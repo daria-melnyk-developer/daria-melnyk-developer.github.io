@@ -7,7 +7,7 @@
 <meta name="description" content="Daria Melnyk is an independent app developer from Kyiv. WattNow for home batteries, Readly for reading goals and Heroes of Hire for interview preparation.">
 <meta name="theme-color" content="#08090b">
 <meta property="og:title" content="Daria Melnyk — independent app developer">
-<meta property="og:description" content="WattNow, Readly and Heroes of Hire: small, private, carefully built apps.">
+<meta property="og:description" content="WattNow, Readly and Heroes of Hire: apps for blackouts, reading and interview preparation.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233ddc84'/%3E%3Cstop offset='1' stop-color='%237555e8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='%2308090b'%3EDM%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/site.css">
@@ -20,6 +20,12 @@
   <div class="dawn-glow"></div>
   <canvas id="stars"></canvas>
   <div class="moon"></div>
+  <div class="clouds">
+    <i class="cloud" style="top:14%;width:420px;--d:170s;--delay:-40s;--o:.7"></i>
+    <i class="cloud" style="top:24%;width:300px;--d:120s;--delay:-95s;--o:.5"></i>
+    <i class="cloud" style="top:9%;width:560px;--d:220s;--delay:-150s;--o:.45"></i>
+    <i class="cloud" style="top:33%;width:260px;--d:150s;--delay:-20s;--o:.4"></i>
+  </div>
   <svg class="city" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice">
     <defs>
       <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
@@ -98,9 +104,8 @@
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-inner wrap">
     <div class="chapter reveal" data-chapter><span class="clock" data-i18n="c0.time">19:40</span><span class="story" data-i18n="c0.story">Kyiv. Evening. Every window is lit.</span></div>
-    <div class="eyebrow" data-i18n="hero.eyebrow">Independent app developer · Kyiv</div>
     <h1 id="hero-title"><span data-i18n="hero.title1">Small apps</span><br><span class="grad" data-i18n="hero.title2">for real life.</span></h1>
-    <p class="lead" data-i18n="hero.lead">I build apps that solve one problem well: know when the power goes out, finish the book you started, walk into a job interview prepared. No accounts, no ads, no tracking.</p>
+    <p class="lead" data-i18n="hero.lead">Three apps so far: one tells you when the power goes out, one helps you finish the book you started, one gets you ready for a Java interview.</p>
     <div class="app-chips">
       <a class="app-chip" href="#wattnow"><img src="assets/img/wattnow/icon.png" alt="" width="34" height="34">WattNow</a>
       <a class="app-chip" href="#readly"><img src="assets/img/readly/icon.png" alt="" width="34" height="34">Readly</a>
@@ -202,7 +207,7 @@
       <li><b data-i18n="w.f2t">Time left</b><span data-i18n="w.f2">Charge, remaining energy and how long the battery lasts at the current load.</span></li>
       <li><b data-i18n="w.f3t">Watch, widgets, Live Activity</b><span data-i18n="w.f3">Status on the wrist, on the Home Screen and in the Dynamic Island.</span></li>
       <li><b data-i18n="w.f4t">Outage schedules</b><span data-i18n="w.f4">DTEK schedules for Kyiv, Dnipro and Odesa next to real outages.</span></li>
-      <li><b data-i18n="w.f5t">Private by design</b><span data-i18n="w.f5">Talks to the station over your home Wi-Fi. No account, no cloud.</span></li>
+      <li><b data-i18n="w.f5t">Works on your home Wi-Fi</b><span data-i18n="w.f5">The app talks to the station directly over the local network, with no server in between.</span></li>
     </ul>
 
     <div class="store-row reveal">
@@ -259,7 +264,7 @@
       <li><b data-i18n="r.f2t">A plan you can see</b><span data-i18n="r.f2">Day-by-day reading plan and a grid of audiobook tracks.</span></li>
       <li><b data-i18n="r.f3t">Streaks and goals</b><span data-i18n="r.f3">Reading streak, monthly calendar and a yearly goal.</span></li>
       <li><b data-i18n="r.f4t">Find any book</b><span data-i18n="r.f4">Search by title, author or ISBN, or scan the barcode.</span></li>
-      <li><b data-i18n="r.f5t">Yours only</b><span data-i18n="r.f5">Works offline. No account, no ads, data stays on the device.</span></li>
+      <li><b data-i18n="r.f5t">Works offline</b><span data-i18n="r.f5">Books and progress are stored on the phone, so the app works in the metro and during a blackout.</span></li>
     </ul>
 
     <div class="store-row reveal">
@@ -340,11 +345,11 @@
     <div class="reveal">
       <h2 id="about-title" data-i18n="a.title">Hi, I'm Daria.</h2>
       <p data-i18n="a.p1">I'm a software engineer from Kyiv. By day I build backend systems in Java; the rest of the time I make apps for problems I have myself: blackouts, unfinished books and interview nerves.</p>
-      <p data-i18n="a.p2">Every app here is native, works offline where it can and asks for nothing it doesn't need.</p>
+      <p data-i18n="a.p2">I try to make every app work without the internet: in Kyiv the connection often goes out together with the power.</p>
       <a class="contact-btn" href="mailto:darriamellnyk@gmail.com" data-i18n="a.contact">Write to me</a>
     </div>
     <ul class="principles reveal">
-      <li><b data-i18n="a.k1t">No accounts, no tracking</b><span data-i18n="a.k1">Your data stays on your device. No analytics, no ads.</span></li>
+      <li><b data-i18n="a.k1t">No sign-up</b><span data-i18n="a.k1">You open the app and use it. There are no ads, and no analytics leave the device.</span></li>
       <li><b data-i18n="a.k2t">Native on every platform</b><span data-i18n="a.k2">SwiftUI on iPhone and Apple Watch, Jetpack Compose on Android.</span></li>
       <li><b data-i18n="a.k3t">English and Ukrainian</b><span data-i18n="a.k3">Every app speaks both languages from day one.</span></li>
     </ul>

@@ -148,7 +148,10 @@
     { sel: '#heroes', sky1: '#04050c', sky2: '#171a38', night: 1, lit: .015, our: '#a38eff', dawn: 0, arc: .7, phase: .92, pose: 'laptop' },
     { sel: '#about', sky1: '#1a2346', sky2: '#d98a55', night: .3, lit: .4, our: '#ffe2a8', dawn: 1, arc: 1.06, phase: 1, pose: null }
   ];
-  let outage = false;
+  // A page can pin one moment of the night instead of following the scroll: <div id="scene" data-frame="1" data-outage>
+  const fixedFrame = scene.dataset.frame === undefined ? null : Math.min(frames.length - 1, +scene.dataset.frame || 0);
+  let outage = scene.hasAttribute('data-outage');
+  scene.classList.toggle('outage', outage);
   let anchors = [];
   function measure() {
     anchors = frames.map(f => {
@@ -222,12 +225,15 @@
   }
 
   function update() {
-    const y = window.scrollY + window.innerHeight * 0.5;
-    let i = 0;
-    while (i < anchors.length - 1 && y >= anchors[i + 1]) i++;
+    let i = 0, t = 0;
+    if (fixedFrame !== null) i = fixedFrame;
+    else {
+      const y = window.scrollY + window.innerHeight * 0.5;
+      while (i < anchors.length - 1 && y >= anchors[i + 1]) i++;
+      const span = anchors[i + 1] - anchors[i];
+      t = i === frames.length - 1 || !span ? 0 : smooth(Math.max(0, Math.min(1, (y - anchors[i]) / span)));
+    }
     const a = frames[i], b = frames[Math.min(i + 1, frames.length - 1)];
-    const span = anchors[i + 1] - anchors[i];
-    const t = i === frames.length - 1 || !span ? 0 : smooth(Math.max(0, Math.min(1, (y - anchors[i]) / span)));
 
     sky.style.background = `linear-gradient(180deg, ${mix(a.sky1, b.sky1, t)} 0%, ${mix(a.sky2, b.sky2, t)} 100%)`;
     night = lerp(a.night, b.night, t);

@@ -1,5 +1,110 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found · Daria Melnyk</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/site.css?v=58720704"></head>
-<body><main class="doc" style="text-align:center"><div class="eyebrow">404</div><h1>This page went off-grid.</h1>
-<p>It may have moved. <a href="/">Back to the home page</a></p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found · Daria Melnyk</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06070c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=5a7583bc">
+</head>
+<body>
+
+<!-- GitHub Pages serves this page for every missing address, at any depth: all links here are absolute. -->
+<!-- The story backdrop: one evening in Kyiv, from sunset to dawn. Driven by assets/js/scene.js -->
+<div id="scene" aria-hidden="true" data-frame="1" data-outage>
+  <div class="sky"></div>
+  <div class="dawn-glow"></div>
+  <canvas id="stars"></canvas>
+  <div class="moon"></div>
+  <div class="clouds">
+    <i class="cloud" style="top:14%;width:420px;--d:170s;--delay:-40s;--o:.7"></i>
+    <i class="cloud" style="top:24%;width:300px;--d:120s;--delay:-95s;--o:.5"></i>
+    <i class="cloud" style="top:9%;width:560px;--d:220s;--delay:-150s;--o:.45"></i>
+    <i class="cloud" style="top:33%;width:260px;--d:150s;--delay:-20s;--o:.4"></i>
+  </div>
+  <svg class="city" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+      <linearGradient id="farGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a30"/><stop offset="1" stop-color="#0b0e1a"/></linearGradient>
+      <linearGradient id="nearGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1e2c"/><stop offset="1" stop-color="#0d0f16"/></linearGradient>
+    </defs>
+    <g class="far" fill="url(#farGrad)">
+      <path d="M0 640 V470 h70 v-40 h60 v60 h50 v-110 h90 v150 h40 v-70 h80 v100 h60 V640 Z"/>
+      <path d="M1180 640 V450 h80 v-60 h70 v120 h60 v-80 h90 v90 h60 v-40 h60 V640 Z"/>
+      <!-- Southern Bridge: one tall pylon with fanned cables -->
+      <g class="bridge">
+        <path d="M-20 560 H330" stroke="#1a2038" stroke-width="7"/>
+        <path d="M108 640 L120 250 L132 640 Z"/>
+        <g stroke="#232a48" stroke-width="1.2" fill="none">
+          <path d="M120 262 L10 556 M120 272 L40 556 M120 282 L70 556 M120 292 L95 556"/>
+          <path d="M120 262 L230 556 M120 272 L200 556 M120 282 L170 556 M120 292 L145 556"/>
+        </g>
+      </g>
+      <!-- The Motherland monument above the trees, sword raised -->
+      <g class="motherland">
+        <path d="M470 640 V470 Q525 440 580 470 V640 Z"/>
+        <rect x="508" y="380" width="34" height="92"/>
+        <path d="M514 382 L519 300 L514 268 L521 252 L529 252 L536 268 L531 300 L537 382 Z"/>
+        <circle cx="525" cy="242" r="7"/>
+        <path d="M530 258 L548 222 L552 225 L535 262 Z"/>
+        <rect x="548.5" y="122" width="3.5" height="104" rx="1"/>
+        <path d="M543 222 h14" stroke="#151a30" stroke-width="4"/>
+        <ellipse cx="505" cy="282" rx="11" ry="17"/>
+        <path d="M516 268 L506 276" stroke="#151a30" stroke-width="5"/>
+        <path class="rim" d="M552 124 V224 M532 242 a7 7 0 0 0 -7 -7 M536 268 L531 300 L537 382 M548 225 L535 262" fill="none"/>
+      </g>
+      <!-- Lavra: the Great Bell Tower with its golden dome -->
+      <g class="lavra">
+        <rect x="1366" y="430" width="44" height="210"/>
+        <rect x="1372" y="380" width="32" height="52"/>
+        <rect x="1377" y="340" width="22" height="42"/>
+        <path d="M1376 340 Q1388 306 1400 340 Z" class="gold"/>
+        <rect x="1387" y="290" width="2" height="22" class="gold"/>
+        <path d="M1382 296 h12" stroke="#c9a24a" stroke-width="2"/>
+      </g>
+      <!-- Kyiv TV tower -->
+      <g class="tv-tower">
+        <path d="M1318 640 L1334 300 L1346 300 L1362 640 Z"/>
+        <path d="M1326 420 h28 M1322 500 h36 M1330 360 h20" stroke="#1d2340" stroke-width="3"/>
+        <rect x="1336" y="160" width="8" height="140"/>
+        <rect x="1339" y="90" width="2" height="72"/>
+        <circle class="beacon" cx="1340" cy="90" r="3"/>
+      </g>
+    </g>
+    <g id="buildings"></g>
+  </svg>
+  <div class="ground-fade"></div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">DM</span><span>Daria Melnyk</span></a>
+  <nav class="topnav" aria-label="Main">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="uk" aria-pressed="false">UA</button>
+    </div>
+  </nav>
+</header>
+
+<main class="doc lost">
+  <article data-lang-block="en" lang="en">
+    <div class="chapter"><span class="clock">04:04</span><span class="story">The whole block is dark.</span></div>
+    <h1>This page went out with the lights.</h1>
+    <p>There is nothing at this address. Maybe the page moved, maybe it never existed. The rest of the site still has power.</p>
+    <p class="lost-links"><a href="/">Home page</a><a href="/wattnow/">WattNow</a><a href="/readly/">Readly</a></p>
+  </article>
+  <article data-lang-block="uk" lang="uk" hidden>
+    <div class="chapter"><span class="clock">04:04</span><span class="story">У всьому будинку темно.</span></div>
+    <h1>Ця сторінка згасла разом зі світлом.</h1>
+    <p>За цією адресою нічого немає. Можливо, сторінку перенесли, а можливо, її й не було. Решта сайту зі світлом.</p>
+    <p class="lost-links"><a href="/">На головну</a><a href="/wattnow/">WattNow</a><a href="/readly/">Readly</a></p>
+  </article>
+</main>
+
+<script src="/assets/js/scene.js?v=e35729f2"></script>
+<script src="/assets/js/doc.js?v=e674f0fe"></script>
+</body>
+</html>

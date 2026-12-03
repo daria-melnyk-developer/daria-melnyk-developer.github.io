@@ -6,6 +6,16 @@ Static site: plain HTML, CSS and JS, no build step. Preview locally:
 python3 -m http.server 8765 --directory ~/Workspace/dariamelnyk-site
 ```
 
+## Before you commit changes to CSS or JS
+
+Pages link to `site.css`, `scene.js` and the other assets with `?v=<hash>`, so browsers fetch the new file
+right away instead of mixing new HTML with a cached old file. After editing anything in `assets/css` or
+`assets/js`, update the hashes:
+
+```bash
+python3 tools/stamp-versions.py
+```
+
 ## 1. Buy a domain
 
 Any registrar works (Cloudflare Registrar, Namecheap, Porkbun). Ideas: `dariamelnyk.dev`, `melnyk.dev`, `dariamelnyk.app`.

@@ -36,6 +36,11 @@
     applyLang();
   }));
 
+  /* ---------------- Top bar: solid once the page is scrolled ---------------- */
+  const onScroll = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   /* ---------------- Reveal on scroll ---------------- */
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -209,9 +214,11 @@
     const fmtDate = (d, withWeekday) => d.toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-US',
       withWeekday ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
 
+    // While a field is cleared for typing, the plan keeps using the old number shown as its hint
+    const num = el => parseInt(el.value === '' ? el.placeholder : el.value, 10);
     function render() {
-      const T = Math.max(1, Math.min(5000, parseInt(total.value, 10) || 1));
-      const done = Math.max(0, Math.min(T, parseInt(current.value, 10) || 0));
+      const T = Math.max(1, Math.min(5000, num(total) || 1));
+      const done = Math.max(0, Math.min(T, num(current) || 0));
       const ring = $('#r-ring'), C = 2 * Math.PI * 42;
       const frac = done / T;
       ring.style.strokeDashoffset = String(C * (1 - frac));
@@ -283,6 +290,10 @@
     }
 
     [total, current, date].forEach(el => el.addEventListener('input', render));
+    [total, current].forEach(el => {
+      el.addEventListener('focus', () => { if (el.value !== '') { el.placeholder = el.value; el.value = ''; } });
+      el.addEventListener('blur', () => { if (el.value === '') el.value = el.placeholder; el.placeholder = ''; render(); });
+    });
     listeners.push(render);
   })();
 
@@ -362,9 +373,11 @@
       select(current);
     }
 
-    $('#h-reveal').addEventListener('click', () => card.classList.add('flipped'));
+    // On phones the card is taller than the screen: after it turns, make sure its first line is visible
+    const showCardTop = () => { if (card.getBoundingClientRect().top < 84) card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    $('#h-reveal').addEventListener('click', () => { card.classList.add('flipped'); showCardTop(); });
     $('#h-back').addEventListener('click', () => card.classList.remove('flipped'));
-    $('#h-next').addEventListener('click', () => select((current + 1) % topics.length));
+    $('#h-next').addEventListener('click', () => { select((current + 1) % topics.length); showCardTop(); });
     $('#h-knew').addEventListener('click', e => {
       const tp = topics[current];
       tp.mastery = Math.min(100, tp.mastery + 15);

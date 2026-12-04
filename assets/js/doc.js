@@ -13,4 +13,8 @@
     lang = b.dataset.lang; localStorage.setItem('lang', lang); apply();
   }));
   apply();
+  // Top bar: solid once the page is scrolled
+  const onScroll = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();

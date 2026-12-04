@@ -152,6 +152,27 @@
   const fixedFrame = scene.dataset.frame === undefined ? null : Math.min(frames.length - 1, +scene.dataset.frame || 0);
   let outage = scene.hasAttribute('data-outage');
   scene.classList.toggle('outage', outage);
+
+  /* ---------- A quieter backdrop while reading ---------- */
+  // The scene is at full strength on the first screen, at each chapter heading and at dawn,
+  // and for a few seconds after the WattNow demo switches the power. In between, a dark layer
+  // fades in so the city doesn't compete with the text.
+  let scrim = null, focusEls = [], vividUntil = 0;
+  if (fixedFrame === null) {
+    scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scene.appendChild(scrim);
+    focusEls = [...document.querySelectorAll('.hero, #about, .app .chapter')];
+  }
+  function updateScrim() {
+    if (!scrim) return;
+    const H = window.innerHeight;
+    const vivid = Date.now() < vividUntil || focusEls.some(el => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > H * .1 && r.top < H * .9;
+    });
+    scene.classList.toggle('reading', !vivid);
+  }
   let anchors = [];
   function measure() {
     anchors = frames.map(f => {
@@ -251,6 +272,7 @@
     ourWin.style.fill = ourColor;
     ourGlow.setAttribute('fill', ourColor);
 
+    updateScrim();
     const pose = (t < .5 ? a : b).pose;
     for (const name in poses) poses[name].classList.toggle('on', name === pose);
     scene.classList.toggle('someone-home', !!pose);
@@ -303,7 +325,11 @@
   update();
 
   window.Scene = {
-    setOutage(v) { outage = !!v; scene.classList.toggle('outage', outage); update(); },
+    setOutage(v) {
+      outage = !!v; scene.classList.toggle('outage', outage);
+      vividUntil = Date.now() + 5000; setTimeout(updateScrim, 5100); // let the visitor see the block go dark or light up
+      update();
+    },
     remeasure() { measure(); update(); }
   };
 })();

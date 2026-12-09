@@ -78,7 +78,7 @@ window.I18N = {
 
     'h.kicker': 'Web · Java interview preparation',
     'h.dev': 'Beta',
-    'h.open': 'Open Heroes of Hire',
+    'h.open': 'Enter the kingdom',
     'h.tagline': "Prepare for a Java backend interview like it's a quest. Every topic is a castle, every answer lights a window, and <em>XP</em> shows how far you've come.",
     'h.reveal': 'Show the answer',
     'h.next': 'Another question',
@@ -94,7 +94,7 @@ window.I18N = {
     'h.f3t': 'Quests and reviews',
     'h.f3': 'Five-question quests with self-assessment and spaced review.',
     'h.f4t': 'Mock interviews',
-    'h.f4': 'An AI interviewer that asks follow-up questions the way a live interviewer does. Coming soon.',
+    'h.f4': 'An AI interviewer that asks follow-up questions the way a live interviewer does.',
 
     'a.title': "Hi, I'm Daria.",
     'a.p1': "I'm a software engineer from Kyiv. By day I build backend systems in Java; the rest of the time I make apps for problems I have myself: blackouts, unfinished books and interview nerves.",
@@ -190,7 +190,7 @@ window.I18N = {
 
     'h.kicker': 'Веб · підготовка до Java-співбесід',
     'h.dev': 'Бета',
-    'h.open': 'Відкрити Heroes of Hire',
+    'h.open': 'Увійти в королівство',
     'h.tagline': 'Готуйтеся до співбесіди на Java backend, як до квесту. Кожна тема — замок, кожна відповідь запалює вікно, а <em>XP</em> показує, скільки ви вже пройшли.',
     'h.reveal': 'Показати відповідь',
     'h.next': 'Інше питання',
@@ -206,7 +206,7 @@ window.I18N = {
     'h.f3t': 'Квести й повторення',
     'h.f3': 'Квести з п\'яти питань із самооцінюванням та інтервальним повторенням.',
     'h.f4t': 'Пробні співбесіди',
-    'h.f4': 'ШІ-інтерв\'юер ставить уточнювальні питання так, як це робить живий інтерв\'юер. Скоро з\'явиться.',
+    'h.f4': 'ШІ-інтерв\'юер ставить уточнювальні питання так, як це робить живий інтерв\'юер.',
 
     'a.title': 'Привіт, я Дар\'я.',
     'a.p1': 'Я інженерка-програмістка з Києва. Удень будую backend-системи на Java, а у вільний час роблю застосунки для власних проблем: блекаутів, недочитаних книжок і хвилювання перед співбесідами.',

@@ -77,7 +77,8 @@ window.I18N = {
     'r.f5': 'Books and progress are stored on the phone, so the app works in the metro and during a blackout.',
 
     'h.kicker': 'Web · Java interview preparation',
-    'h.dev': 'In development',
+    'h.dev': 'Beta',
+    'h.open': 'Open Heroes of Hire',
     'h.tagline': "Prepare for a Java backend interview like it's a quest. Every topic is a castle, every answer lights a window, and <em>XP</em> shows how far you've come.",
     'h.reveal': 'Show the answer',
     'h.next': 'Another question',
@@ -188,7 +189,8 @@ window.I18N = {
     'r.f5': 'Книжки й прогрес зберігаються на телефоні, тож застосунок працює і в метро, і під час блекауту.',
 
     'h.kicker': 'Веб · підготовка до Java-співбесід',
-    'h.dev': 'У розробці',
+    'h.dev': 'Бета',
+    'h.open': 'Відкрити Heroes of Hire',
     'h.tagline': 'Готуйтеся до співбесіди на Java backend, як до квесту. Кожна тема — замок, кожна відповідь запалює вікно, а <em>XP</em> показує, скільки ви вже пройшли.',
     'h.reveal': 'Показати відповідь',
     'h.next': 'Інше питання',

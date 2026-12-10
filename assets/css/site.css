@@ -129,7 +129,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 }
 .store:hover { background: #fff; }
 /* Dark text on a light button: the shadow that helps text on the night scene only blurs it here */
-.store:not(.soon) { text-shadow: none; }
+.store { text-shadow: none; }
 
 /* Heroes of Hire: a castle gate; the tower window lights up like the windows of the city */
 .gate-btn {
@@ -146,8 +146,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 .gate-btn:hover .gate-window, .gate-btn:focus-visible .gate-window { fill: var(--light); }
 .gate-btn:hover .gate-arrow, .gate-btn:focus-visible .gate-arrow { transform: translateX(3px); }
 .store svg { width: 20px; height: 20px; }
-.store.soon { background: none; color: var(--faint); padding-inline: 0; cursor: default; }
-.store.soon:hover { background: none; }
 .text-link { color: var(--mute); font-size: 15px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; }
 .text-link:hover { color: var(--ink); text-decoration-color: var(--light); }
 

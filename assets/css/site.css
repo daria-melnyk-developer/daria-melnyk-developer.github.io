@@ -493,3 +493,6 @@ footer { background: rgba(6, 7, 12, .94); }
 .lost-links a:first-child { color: var(--light); }
 .lost-links a:hover { text-decoration-color: currentColor; }
 @media (max-width: 720px) { .lost .chapter { grid-template-columns: 1fr; } .doc.lost { padding-bottom: calc(34vh + 30px); } }
+
+/* One line under the store buttons: the same app on iPhone and on Android */
+.store-note { margin-top: 14px; color: var(--mute); font-size: 15px; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 1px 16px rgba(0, 0, 0, .8); }

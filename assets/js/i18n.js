@@ -73,7 +73,7 @@ window.I18N = {
     'r.f3t': 'Streaks and goals',
     'r.f3': 'Reading streak, monthly calendar and a yearly goal.',
     'r.f4t': 'Find any book',
-    'r.f4': 'Search by title, author or ISBN, or scan the barcode.',
+    'r.f4': 'Search by title, author or ISBN, or scan the barcode or the printed ISBN.',
     'r.f5t': 'Works offline',
     'r.f5': 'Books and progress are stored on the phone, so the app works in the metro and during a blackout.',
 
@@ -186,7 +186,7 @@ window.I18N = {
     'r.f3t': 'Серії та цілі',
     'r.f3': 'Серія читання, календар місяця та річна ціль.',
     'r.f4t': 'Будь-яка книжка',
-    'r.f4': 'Пошук за назвою, автором чи ISBN або сканування штрихкоду.',
+    'r.f4': 'Пошук за назвою, автором чи ISBN або сканування штрихкоду чи номера ISBN.',
     'r.f5t': 'Працює без інтернету',
     'r.f5': 'Книжки й прогрес зберігаються на телефоні, тож застосунок працює і в метро, і під час блекауту.',
 

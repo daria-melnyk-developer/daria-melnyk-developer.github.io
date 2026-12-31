@@ -305,24 +305,12 @@
     const card = $('#h-card');
     let current = 1, xp = 35, level = 3;
 
-    function castleSVG(tp) {
-      const floors = tp.floors, fh = 16, top = 112 - floors * fh;
-      let wins = '';
-      for (let f = 0; f < floors; f++) {
-        const lit = (f + 1) / floors <= tp.mastery / 100 + .001 ? 1 : .14;
-        const y = 112 - (f + 1) * fh + 5;
-        wins += `<rect class="win" x="31" y="${y}" width="7" height="8" rx="1.5" opacity="${lit}"/><rect class="win" x="46" y="${y}" width="7" height="8" rx="1.5" opacity="${lit}"/>`;
-      }
-      return `<svg viewBox="0 0 84 120" aria-hidden="true">
-        <path class="flag" d="M42 ${top - 26} h14 l-4 5 l4 5 h-14 z"/>
-        <path d="M42 ${top - 26} V ${top - 6}" stroke="#a9aed0" stroke-width="1.5"/>
-        <path class="roof" d="M20 ${top} L42 ${top - 8} L64 ${top} Z"/>
-        <path class="stone" d="M22 ${top} h40 v${112 - top} h-40 z"/>
-        <path class="stone" d="M10 82 h12 v30 h-12 z M62 82 h12 v30 h-12 z"/>
-        <path class="stone" d="M10 82 v-6 h4 v4 h4 v-4 h4 v6 M62 82 v-6 h4 v4 h4 v-4 h4 v6"/>
-        ${wins}
-        <path d="M36 112 v-10 a6 6 0 0 1 12 0 v10" fill="#0f1226"/>
-      </svg>`;
+    // A painted castle that brightens as its topic is mastered, with a gold progress bar
+    function castleArt(tp) {
+      return `<span class="c-art" style="--m:${tp.mastery / 100}" aria-hidden="true">
+        <img src="assets/img/heroes/castles/${tp.id}.jpg" alt="" width="480" height="320" loading="lazy">
+        <i class="c-bar"><b style="width:${tp.mastery}%"></b></i>
+      </span>`;
     }
 
     topics.forEach((tp, i) => {
@@ -330,7 +318,7 @@
       b.type = 'button';
       b.className = 'castle';
       b.dataset.i = i;
-      b.innerHTML = castleSVG(tp) + `<span class="c-name"></span>`;
+      b.innerHTML = castleArt(tp) + `<span class="c-name"></span>`;
       b.addEventListener('click', () => select(i));
       map.appendChild(b);
     });
@@ -392,7 +380,7 @@
       card.appendChild(pop);
       setTimeout(() => pop.remove(), 1100);
       const btn = map.children[current];
-      btn.innerHTML = castleSVG(tp) + `<span class="c-name">${tp.name[lang]}</span>`;
+      btn.innerHTML = castleArt(tp) + `<span class="c-name">${tp.name[lang]}</span>`;
       btn.setAttribute('aria-pressed', 'true');
       renderSkills();
       renderStats();

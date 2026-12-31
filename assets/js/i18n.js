@@ -96,6 +96,8 @@ window.I18N = {
     'h.f3': 'Five-question quests with self-assessment and spaced review.',
     'h.f4t': 'Mock interviews',
     'h.f4': 'An AI interviewer that asks follow-up questions the way a live interviewer does.',
+    'h.f5t': '32 knowledge cards',
+    'h.f5': "A painted hero for every skill. Harder questions raise the card's rarity, and the back is a cheat sheet for the interview.",
 
     'a.title': "Hi, I'm Daria.",
     'a.p1': "I'm a software engineer from Kyiv. By day I build backend systems in Java; the rest of the time I make apps for problems I have myself: blackouts, unfinished books and interview nerves.",
@@ -209,6 +211,8 @@ window.I18N = {
     'h.f3': 'Квести з п\'яти питань із самооцінюванням та інтервальним повторенням.',
     'h.f4t': 'Пробні співбесіди',
     'h.f4': 'ШІ-інтерв\'юер ставить уточнювальні питання так, як це робить живий інтерв\'юер.',
+    'h.f5t': '32 картки знань',
+    'h.f5': 'Намальований герой для кожної навички. Складніші питання підвищують рідкість картки, а на звороті — шпаргалка для співбесіди.',
 
     'a.title': 'Привіт, я Дар\'я.',
     'a.p1': 'Я інженерка-програмістка з Києва. Удень будую backend-системи на Java, а у вільний час роблю застосунки для власних проблем: блекаутів, недочитаних книжок і хвилювання перед співбесідами.',

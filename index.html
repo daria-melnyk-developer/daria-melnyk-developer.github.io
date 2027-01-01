@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=d736587e">
+<link rel="stylesheet" href="assets/css/site.css?v=b8c0d235">
 </head>
 <body>
 
@@ -279,29 +279,6 @@
         </div>
         <p class="tagline reveal" data-i18n-html="r.tagline">Pick a finish date. Readly works out <em>how much to read each day</em>, and turns finishing a book into a small daily habit.</p>
       </div>
-      <div class="planner reveal">
-        <h3 data-i18n="r.try">Try it: plan your book</h3>
-        <p class="hint" data-i18n="r.tryHint">The same calculation the app uses.</p>
-        <div class="planner-inputs">
-          <label><span data-i18n="r.total">Total pages</span><input id="r-total" type="number" inputmode="numeric" min="1" max="5000" value="476"></label>
-          <label><span data-i18n="r.current">I'm on page</span><input id="r-current" type="number" inputmode="numeric" min="0" max="5000" value="218"></label>
-          <label><span data-i18n="r.date">Finish by</span><input id="r-date" type="date"></label>
-        </div>
-        <div class="page-steps" role="group" data-i18n-label="r.add" aria-label="Add pages">
-          <button type="button" data-add="1">+1</button><button type="button" data-add="5">+5</button><button type="button" data-add="10">+10</button><button type="button" data-add="50">+50</button>
-        </div>
-        <div class="plan-summary">
-          <svg class="plan-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="track" cx="50" cy="50" r="42"/>
-            <circle class="bar" id="r-ring" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="140"/>
-            <text x="50" y="50" id="r-pct">46%</text>
-          </svg>
-          <div class="per-day" id="r-perday" aria-live="polite">21 pages per day<small>until Nov 23</small></div>
-        </div>
-        <ol class="plan-days" id="r-days" aria-label="Reading plan by day"></ol>
-        <div class="plan-note" id="r-note"></div>
-      </div>
-
       <div class="stage r-stage reveal" id="r-stage" data-shelf="empty" data-screen="today" aria-hidden="true">
         <div class="room">
           <img class="room-empty" src="assets/img/readly/room-empty.jpg" alt="" width="960" height="1200" loading="lazy">
@@ -322,10 +299,27 @@
             <div><b>Project Hail Mary</b><span>Andy Weir</span><i class="rw-line"><i></i></i><span><span data-rs="page">218</span> / <span data-rs="total">476</span></span></div>
             <strong data-rs="pct">46%</strong>
           </div></div>
-          <div class="fly f-heat"><img data-src-en="assets/img/readly/widget-heatmap.jpg?v=3" data-src-uk="assets/img/readly/widget-uk-heatmap.jpg" src="assets/img/readly/widget-heatmap.jpg?v=3" alt="" width="760" height="351" loading="lazy"></div>
-          <div class="fly f-stack"><img src="assets/img/readly/book-stack.png" alt="" width="186" height="172" loading="lazy"></div>
         </div>
         <p class="stage-hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4M3 12h18"/></svg><span data-i18n="w.spin">Drag to spin</span></p>
+      </div>
+
+      <div class="planner reveal" role="group" data-i18n-label="r.try" aria-label="Try it: plan your book">
+        <div class="plan-summary">
+          <svg class="plan-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="track" cx="50" cy="50" r="42"/>
+            <circle class="bar" id="r-ring" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="140"/>
+            <text x="50" y="50" id="r-pct">46%</text>
+          </svg>
+          <div class="per-day" id="r-perday" aria-live="polite">21 pages per day<small>until Nov 23</small></div>
+        </div>
+        <div class="planner-inputs">
+          <label><span data-i18n="r.total">Total pages</span><input id="r-total" type="number" inputmode="numeric" min="1" max="5000" value="476"></label>
+          <label><span data-i18n="r.current">I'm on page</span><input id="r-current" type="number" inputmode="numeric" min="0" max="5000" value="218"></label>
+          <label><span data-i18n="r.date">Finish by</span><input id="r-date" type="date"></label>
+        </div>
+        <div class="page-steps" role="group" data-i18n-label="r.add" aria-label="Add pages">
+          <button type="button" data-add="1">+1</button><button type="button" data-add="5">+5</button><button type="button" data-add="10">+10</button><button type="button" data-add="50">+50</button>
+        </div>
       </div>
     </div>
 
@@ -474,8 +468,8 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=448207a7"></script>
+<script src="assets/js/i18n.js?v=bb44f803"></script>
 <script src="assets/js/scene.js?v=2f6f1f39"></script>
-<script src="assets/js/site.js?v=994a56c7"></script>
+<script src="assets/js/site.js?v=c7a6fee6"></script>
 </body>
 </html>

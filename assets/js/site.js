@@ -313,15 +313,12 @@
       ring.style.strokeDashoffset = String(C * (1 - frac));
       $('#r-pct').textContent = Math.round(frac * 100) + '%';
 
-      const list = $('#r-days'), note = $('#r-note'), perDay = $('#r-perday');
-      list.innerHTML = '';
-      note.textContent = '';
+      const perDay = $('#r-perday');
       const remaining = T - done;
 
       if (remaining <= 0) {
         perDay.innerHTML = `${t('r.done')}`;
         show(t('r.finish'));
-        renderStreak(true);
         return;
       }
       if (!date.value) {
@@ -343,44 +340,6 @@
       perDay.innerHTML = `${daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily })}<small>${t('r.until', { date: fmtDate(target) })} · ${t('r.left', { n: remaining })}</small>`;
 
       show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }));
-
-      // Today's row, then the rest spread evenly with the remainder on the first days (futureDays)
-      const rows = [];
-      const todayEnd = remainingDays <= 1 ? T : Math.min(T, done + daily);
-      rows.push({ day: today, a: done + 1, b: todayEnd, today: true });
-      const left = T - todayEnd, days = remainingDays - 1;
-      if (left > 0 && days > 0) {
-        const base = Math.floor(left / days), extra = left % days;
-        let next = todayEnd + 1;
-        for (let i = 1; i <= days; i++) {
-          const units = base + (i <= extra ? 1 : 0);
-          if (units <= 0) continue;
-          rows.push({ day: new Date(today.getTime() + i * DAY), a: next, b: next + units - 1 });
-          next += units;
-        }
-      }
-      rows.forEach((r, i) => {
-        const li = document.createElement('li');
-        const finish = r.b >= T;
-        li.className = (r.today ? 'today ' : '') + (finish ? 'finish' : '');
-        li.style.animationDelay = Math.min(i, 12) * 35 + 'ms';
-        const pages = r.a === r.b ? t('r.pagesOne', { a: r.a }) : t('r.pages', { a: r.a, b: r.b });
-        li.innerHTML = `<span class="d">${r.today ? t('r.today') : fmtDate(r.day, true)}</span><span class="p">${pages}</span><span class="n">${finish ? t('r.finish') : '+' + (r.b - r.a + 1)}</span>`;
-        list.appendChild(li);
-      });
-      renderStreak(false);
-    }
-
-    function renderStreak() {
-      let el = $('.streak');
-      if (!el) {
-        el = document.createElement('div');
-        el.className = 'streak';
-        el.setAttribute('aria-hidden', 'true');
-        for (let i = 0; i < 14; i++) el.appendChild(document.createElement('span'));
-        $('.planner').appendChild(el);
-      }
-      [...el.children].forEach((s, i) => s.classList.toggle('on', i < 12));
     }
 
     // The reading room beside the planner: its shelf fills with the pages read, the two widgets show the same numbers,

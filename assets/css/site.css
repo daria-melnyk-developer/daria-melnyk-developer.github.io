@@ -194,10 +194,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 .stage .phone .on-batt, .stage .watch .on-batt, .looks .phone .on-batt { inset: var(--pad); width: calc(100% - 2 * var(--pad)); }
 .outage .stage .on-batt, .looks.battery .on-batt { opacity: 1; }
 
-/* WattNow stage: the phone reacts to the demo next to it. When the power goes out, the garland fades,
-   the light turns amber and the widgets fly out of the screen */
+/* WattNow stage: the phone faces the visitor and turns all the way round when dragged. The widgets fly out of it
+   once it is in view. When the power goes out in the demo next to it, the garland fades and the light turns amber */
 .w-grid { grid-template-columns: .92fr 1.08fr; gap: 32px; }
-.stage { position: relative; height: 680px; perspective: 1300px; --mx: 0; --my: 0; --glow: 64, 224, 140; }
+.stage { position: relative; height: 680px; perspective: 1300px; --rx: 0deg; --ry: 0deg; --glow: 64, 224, 140; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.stage.dragging { cursor: grabbing; }
+.stage img { pointer-events: none; }
 .outage .stage { --glow: 255, 160, 40; }
 .stage-glow {
   position: absolute; inset: -6% -12%; pointer-events: none; animation: breathe 6s ease-in-out infinite;
@@ -210,17 +212,39 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 .outage .stage-glow { background: none; }
 .outage .stage-glow::after { opacity: 1; }
 .stage-scene {
-  position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s ease-out;
-  transform: rotateY(calc(-13deg + var(--mx) * 9deg)) rotateX(calc(5deg - var(--my) * 6deg));
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
 }
 .stage .phone {
   position: absolute; left: 46%; top: 20px; width: 290px; margin-left: -145px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), -10px 14px 0 -2px #0b0b0e, 0 0 90px rgba(var(--glow), .35), 0 50px 90px rgba(0, 0, 0, .7);
-  transition: box-shadow 1.2s;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 90px rgba(var(--glow), .35), 0 50px 90px rgba(0, 0, 0, .7);
+  transition: box-shadow 1.2s; transform-style: preserve-3d;
 }
+.stage .phone > img { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.phone-edge, .phone-back { position: absolute; inset: 0; border-radius: inherit; }
+.phone-edge { background: #2b2b31; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.phone-back {
+  display: grid; place-items: center; background: linear-gradient(150deg, #2c2d35, #131318 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); transform: translateZ(-17px) rotateY(180deg);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.stage .phone .phone-back img { width: 76px; border-radius: 18px; }
+.phone-back::before {
+  content: ''; position: absolute; left: 18px; top: 18px; width: 92px; height: 92px; border-radius: 26px;
+  background:
+    radial-gradient(circle at 29% 29%, #05060a 0 13px, #4a4b55 14px 16px, transparent 17px),
+    radial-gradient(circle at 29% 71%, #05060a 0 13px, #4a4b55 14px 16px, transparent 17px),
+    radial-gradient(circle at 71% 50%, #05060a 0 13px, #4a4b55 14px 16px, transparent 17px), #1d1e24;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.stage-hint {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; gap: 8px; justify-content: center; align-items: center;
+  color: var(--mute); font-size: 14px; pointer-events: none; transition: opacity .5s;
+}
+.stage.spun .stage-hint { opacity: 0; }
 .stage .phone img, .stage .watch img { display: block; height: auto; }
 .fly { position: absolute; opacity: 0; transition: transform 1.1s cubic-bezier(.16, 1.2, .3, 1), opacity .5s; }
-.fly img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 46px rgba(255, 160, 40, .28), 0 34px 60px rgba(0, 0, 0, .7); animation: bob 7s ease-in-out infinite; }
+.fly img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 0 46px rgba(var(--glow), .28), 0 34px 60px rgba(0, 0, 0, .7); animation: bob 7s ease-in-out infinite; }
 .f-station { left: -5%; top: 150px; width: 150px; transform: translate3d(150px, 120px, -40px) scale(.35); }
 .f-station img { border-radius: 22%; }
 .f-horizon { right: -7%; top: 84px; width: 236px; transform: translate3d(-130px, 60px, -40px) scale(.35); }
@@ -228,10 +252,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 .f-horizon img, .f-schedule img { border-radius: 7.6% / 16.4%; }
 .f-horizon img { animation-delay: -2.4s; }
 .f-schedule img { animation-delay: -4.6s; }
-.outage .fly { opacity: 1; }
-.outage .f-station { transform: translate3d(0, 0, 90px); transition-delay: .35s; }
-.outage .f-horizon { transform: translate3d(0, 0, 120px); transition-delay: .5s; }
-.outage .f-schedule { transform: translate3d(0, 0, 70px); transition-delay: .65s; }
+.stage.in .fly { opacity: 1; }
+.fly, .stage .watch { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.stage.in .f-station { transform: translate3d(0, 0, 90px); transition-delay: .35s; }
+.stage.in .f-horizon { transform: translate3d(0, 0, 120px); transition-delay: .5s; }
+.stage.in .f-schedule { transform: translate3d(0, 0, 70px); transition-delay: .65s; }
 .stage .watch { bottom: auto; top: 462px; width: 140px; }
 .stage .w-house { left: -3%; transform: translateZ(110px); }
 .stage .w-station { left: auto; right: 6%; top: 500px; transform: translateZ(95px); }
@@ -262,7 +287,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-glow, .fly img { animation: none; }
-  .stage-scene, .fly, .on-grid, .on-batt { transition: none; }
+  .fly, .on-grid, .on-batt { transition: none; }
 }
 
 /* WattNow: the three looks of the app side by side; a swipeable strip on narrow screens */

@@ -190,25 +190,67 @@
     let touched = false;
     $('#w-toggle').addEventListener('click', () => { touched = true; setOutage(!outage); });
 
-    // The story: when the WattNow chapter comes into view, the power goes out on its own, once
-    new IntersectionObserver((entries, obs) => {
-      if (!entries[0].isIntersecting) return;
-      obs.disconnect();
-      setTimeout(() => { if (!touched) setOutage(true); }, 900);
-    }, { threshold: 0.6 }).observe($('.energy', section));
+    // The story: the WattNow chapter is lit, and the power goes out on its own when the next one, Readly at 22:30, comes
+    // into view. Back at WattNow the light returns, unless the visitor has used the button
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !touched) setOutage(true); }, { threshold: 1 })
+      .observe($('#readly .chapter'));
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !touched) setOutage(false); }, { threshold: 0.3 })
+      .observe($('.energy', section));
 
     listeners.push(render);
 
-    // The phone on the stage turns a little after the pointer
-    const stage = $('.stage', section);
-    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-      section.addEventListener('pointermove', e => {
-        const r = stage.getBoundingClientRect();
-        const near = v => Math.max(-1, Math.min(1, v)).toFixed(3);
-        stage.style.setProperty('--mx', near((e.clientX - r.left - r.width / 2) / r.width));
-        stage.style.setProperty('--my', near((e.clientY - r.top - r.height / 2) / r.height));
-      });
+    // The phone on the stage faces the visitor. Dragging spins it all the way round; let go, and it comes back to face them
+    const stage = $('#w-stage'), phone = $('.phone', stage), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let z = 2; z < 17; z += 2) {
+      const edge = document.createElement('i');
+      edge.className = 'phone-edge';
+      edge.style.transform = `translateZ(${-z}px)`;
+      phone.prepend(edge);
     }
+    let ry = 0, rx = 0, speed = 0, last = null, spin = 0;
+    const turn = () => {
+      stage.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    };
+    const settle = () => {
+      const front = Math.round((ry + speed * 12) / 360) * 360;
+      speed = speed * .9 + (front - ry) * .003;
+      ry += speed;
+      rx *= .9;
+      if (Math.abs(front - ry) < .05 && Math.abs(speed) < .05) { ry = rx = speed = 0; turn(); return; }
+      turn();
+      spin = requestAnimationFrame(settle);
+    };
+    stage.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      cancelAnimationFrame(spin);
+      speed = 0;
+      last = { x: e.clientX, y: e.clientY };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('dragging');
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!last) return;
+      speed = Math.max(-14, Math.min(14, (e.clientX - last.x) * .5));
+      ry += (e.clientX - last.x) * .5;
+      if (e.pointerType === 'mouse') rx = Math.max(-24, Math.min(24, rx - (e.clientY - last.y) * .2));
+      last = { x: e.clientX, y: e.clientY };
+      stage.classList.add('spun');
+      turn();
+    });
+    const release = () => {
+      if (!last) return;
+      last = null;
+      stage.classList.remove('dragging');
+      if (still) { ry = rx = speed = 0; turn(); } else spin = requestAnimationFrame(settle);
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    new IntersectionObserver((entries, obs) => {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      stage.classList.add('in');
+    }, { threshold: 0.35 }).observe(stage);
 
     // The three looks: with the power on and on battery. They change by themselves until the visitor chooses
     const looks = $('.looks', section), buttons = $$('.looks-switch button', looks);

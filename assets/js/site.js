@@ -25,6 +25,7 @@
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    $$('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
     $$('[data-src-en]').forEach(img => { img.src = img.dataset[lang === 'uk' ? 'srcUk' : 'srcEn']; });
     $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     listeners.forEach(fn => fn());
@@ -46,6 +47,62 @@
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { threshold: 0.12 });
   $$('.reveal').forEach(el => io.observe(el));
+
+  /* ---------------- The phone stages of WattNow and Readly ---------------- */
+  // The phone on the stage faces the visitor. Dragging spins it all the way round; let go, and it comes back to face them
+  function spinnable(stage) {
+    const phone = $('.phone', stage), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let z = 2; z < 17; z += 2) {
+      const edge = document.createElement('i');
+      edge.className = 'phone-edge';
+      edge.style.transform = `translateZ(${-z}px)`;
+      phone.prepend(edge);
+    }
+    let ry = 0, rx = 0, speed = 0, last = null, spin = 0;
+    const turn = () => {
+      stage.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    };
+    const settle = () => {
+      const front = Math.round((ry + speed * 12) / 360) * 360;
+      speed = speed * .9 + (front - ry) * .003;
+      ry += speed;
+      rx *= .9;
+      if (Math.abs(front - ry) < .05 && Math.abs(speed) < .05) { ry = rx = speed = 0; turn(); return; }
+      turn();
+      spin = requestAnimationFrame(settle);
+    };
+    stage.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      cancelAnimationFrame(spin);
+      speed = 0;
+      last = { x: e.clientX, y: e.clientY };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('dragging');
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!last) return;
+      speed = Math.max(-14, Math.min(14, (e.clientX - last.x) * .5));
+      ry += (e.clientX - last.x) * .5;
+      if (e.pointerType === 'mouse') rx = Math.max(-24, Math.min(24, rx - (e.clientY - last.y) * .2));
+      last = { x: e.clientX, y: e.clientY };
+      stage.classList.add('spun');
+      turn();
+    });
+    const release = () => {
+      if (!last) return;
+      last = null;
+      stage.classList.remove('dragging');
+      if (still) { ry = rx = speed = 0; turn(); } else spin = requestAnimationFrame(settle);
+    };
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    new IntersectionObserver((entries, obs) => {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      stage.classList.add('in');
+    }, { threshold: 0.35 }).observe(stage);
+  }
 
   /* ---------------- Sound: a light switch, only after the visitor turns it on ---------------- */
   const Sound = (() => {
@@ -199,58 +256,7 @@
 
     listeners.push(render);
 
-    // The phone on the stage faces the visitor. Dragging spins it all the way round; let go, and it comes back to face them
-    const stage = $('#w-stage'), phone = $('.phone', stage), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (let z = 2; z < 17; z += 2) {
-      const edge = document.createElement('i');
-      edge.className = 'phone-edge';
-      edge.style.transform = `translateZ(${-z}px)`;
-      phone.prepend(edge);
-    }
-    let ry = 0, rx = 0, speed = 0, last = null, spin = 0;
-    const turn = () => {
-      stage.style.setProperty('--ry', ry.toFixed(2) + 'deg');
-      stage.style.setProperty('--rx', rx.toFixed(2) + 'deg');
-    };
-    const settle = () => {
-      const front = Math.round((ry + speed * 12) / 360) * 360;
-      speed = speed * .9 + (front - ry) * .003;
-      ry += speed;
-      rx *= .9;
-      if (Math.abs(front - ry) < .05 && Math.abs(speed) < .05) { ry = rx = speed = 0; turn(); return; }
-      turn();
-      spin = requestAnimationFrame(settle);
-    };
-    stage.addEventListener('pointerdown', e => {
-      if (e.button) return;
-      cancelAnimationFrame(spin);
-      speed = 0;
-      last = { x: e.clientX, y: e.clientY };
-      stage.setPointerCapture(e.pointerId);
-      stage.classList.add('dragging');
-    });
-    stage.addEventListener('pointermove', e => {
-      if (!last) return;
-      speed = Math.max(-14, Math.min(14, (e.clientX - last.x) * .5));
-      ry += (e.clientX - last.x) * .5;
-      if (e.pointerType === 'mouse') rx = Math.max(-24, Math.min(24, rx - (e.clientY - last.y) * .2));
-      last = { x: e.clientX, y: e.clientY };
-      stage.classList.add('spun');
-      turn();
-    });
-    const release = () => {
-      if (!last) return;
-      last = null;
-      stage.classList.remove('dragging');
-      if (still) { ry = rx = speed = 0; turn(); } else spin = requestAnimationFrame(settle);
-    };
-    stage.addEventListener('pointerup', release);
-    stage.addEventListener('pointercancel', release);
-    new IntersectionObserver((entries, obs) => {
-      if (!entries[0].isIntersecting) return;
-      obs.disconnect();
-      stage.classList.add('in');
-    }, { threshold: 0.35 }).observe(stage);
+    spinnable($('#w-stage'));
 
     // The three looks: with the power on and on battery. They change by themselves until the visitor chooses
     const looks = $('.looks', section), buttons = $$('.looks-switch button', looks);
@@ -303,6 +309,7 @@
       const done = Math.max(0, Math.min(T, num(current) || 0));
       const ring = $('#r-ring'), C = 2 * Math.PI * 42;
       const frac = done / T;
+      const show = today => updateStage(done, T, frac, today);
       ring.style.strokeDashoffset = String(C * (1 - frac));
       $('#r-pct').textContent = Math.round(frac * 100) + '%';
 
@@ -313,11 +320,13 @@
 
       if (remaining <= 0) {
         perDay.innerHTML = `${t('r.done')}`;
+        show(t('r.finish'));
         renderStreak(true);
         return;
       }
       if (!date.value) {
         perDay.innerHTML = `${t('r.left', { n: remaining })}<small>${t('r.noDate')}</small>`;
+        show('');
         return;
       }
       const [y, m, d] = date.value.split('-').map(Number);
@@ -325,12 +334,15 @@
       const remainingDays = Math.round((target - today) / DAY) + 1;
       if (remainingDays <= 0) {
         perDay.innerHTML = `${t('r.left', { n: remaining })}<small>${t('r.past')}</small>`;
+        show('');
         return;
       }
 
       // ReadingGoalCalculator: dailyTarget = ceil(remaining / remainingDays)
       const daily = Math.ceil(remaining / remainingDays);
       perDay.innerHTML = `${daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily })}<small>${t('r.until', { date: fmtDate(target) })} · ${t('r.left', { n: remaining })}</small>`;
+
+      show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }));
 
       // Today's row, then the rest spread evenly with the remainder on the first days (futureDays)
       const rows = [];
@@ -371,7 +383,51 @@
       [...el.children].forEach((s, i) => s.classList.toggle('on', i < 12));
     }
 
-    [total, current, date].forEach(el => el.addEventListener('input', render));
+    // The reading room beside the planner: its shelf fills with the pages read, the two widgets show the same numbers,
+    // and the phone goes through its screens until the visitor starts planning
+    const stage = $('#r-stage'), bars = $('.rw-bars', stage), BARS = 56;
+    for (let i = 0; i < BARS; i++) {
+      const bar = document.createElement('i');
+      bar.style.height = (86 + Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1) * 14).toFixed(1) + '%';
+      bar.style.transitionDelay = i * 9 + 'ms';
+      bars.appendChild(bar);
+    }
+    spinnable(stage);
+    let seen = false, latest = null, screens = 0;
+    function updateStage(...args) {
+      latest = args;
+      if (!seen) return;
+      const [done, T, frac, today] = args;
+      const set = (key, text) => $$(`[data-rs=${key}]`, stage).forEach(el => { el.textContent = text; });
+      set('page', done);
+      set('total', T);
+      set('today', today);
+      set('pct', Math.round(frac * 100) + '%');
+      const lit = Math.round(frac * BARS);
+      [...bars.children].forEach((bar, i) => { bar.className = i < lit ? 'on' : ''; if (i === lit - 1 && frac < 1) bar.classList.add('now'); });
+      stage.style.setProperty('--done', frac.toFixed(3));
+      stage.dataset.shelf = frac >= 1 ? 'full' : frac >= .5 ? 'half' : frac > 0 ? 'few' : 'empty';
+    }
+    const planned = () => {
+      clearInterval(screens);
+      screens = -1;
+      stage.dataset.screen = num(current) >= num(total) ? 'history' : 'plan';
+    };
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) { if (screens > 0) { clearInterval(screens); screens = 0; } return; }
+      if (!seen) { seen = true; setTimeout(() => updateStage(...latest), 700); }
+      if (!screens && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const order = ['today', 'plan', 'history'];
+        screens = setInterval(() => { stage.dataset.screen = order[(order.indexOf(stage.dataset.screen) + 1) % 3]; }, 5000);
+      }
+    }, { threshold: .35 }).observe(stage);
+    $$('[data-add]').forEach(b => b.addEventListener('click', () => {
+      current.value = Math.min(num(total) || 1, (num(current) || 0) + Number(b.dataset.add));
+      planned();
+      render();
+    }));
+
+    [total, current, date].forEach(el => el.addEventListener('input', () => { planned(); render(); }));
     [total, current].forEach(el => {
       el.addEventListener('focus', () => { if (el.value !== '') { el.placeholder = el.value; el.value = ''; } });
       el.addEventListener('blur', () => { if (el.value === '') el.value = el.placeholder; el.placeholder = ''; render(); });

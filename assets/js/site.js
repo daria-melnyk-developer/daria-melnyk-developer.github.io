@@ -159,6 +159,51 @@
     return { play };
   })();
 
+  /* ---------------- Chapter clocks: a dial beside the digits ---------------- */
+  // When a chapter comes into view, the hands run from the previous chapter's time to this one, then the clock ticks on
+  (function clocks() {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const marks = Array.from({ length: 60 }, (_, i) =>
+      `<line class="${i % 15 === 0 ? 'big' : i % 5 === 0 ? 'mid' : ''}" x1="50" x2="50" y1="5.5" y2="${i % 15 === 0 ? 13 : i % 5 === 0 ? 10.5 : 7.5}" transform="rotate(${i * 6} 50 50)"/>`).join('');
+    const SWEEP = 2200;
+    let previous = 18 * 60;
+    $$('[data-chapter]').forEach(chapter => {
+      const digits = $('.clock', chapter), [h, m] = digits.textContent.split(':').map(Number);
+      const from = previous, to = h * 60 + m + (h * 60 + m < from ? 1440 : 0);
+      previous = h * 60 + m;
+      const dial = document.createElement('span');
+      dial.className = 'dial';
+      dial.setAttribute('aria-hidden', 'true');
+      dial.innerHTML = `<svg viewBox="0 0 100 100">${marks}<line class="hour" x1="50" y1="54" x2="50" y2="27"/><line class="minute" x1="50" y1="56" x2="50" y2="14"/><line class="second" x1="50" y1="60" x2="50" y2="11"/><circle cx="50" cy="50" r="3"/></svg>`;
+      chapter.prepend(dial);
+      const hour = $('.hour', dial), minute = $('.minute', dial), second = $('.second', dial);
+      let now = still ? to : from;
+      const show = time => {
+        now = time;
+        hour.style.transform = `rotate(${time / 2}deg)`;
+        minute.style.transform = `rotate(${time * 6}deg)`;
+        const t = Math.floor(time) % 1440;
+        digits.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+      };
+      show(now);
+      listeners.push(() => show(now));
+      if (still) return;
+      let state = 'waiting', visible = false, seconds = 0, timer = 0;
+      const tick = () => { seconds++; second.style.transform = `rotate(${seconds * 6}deg)`; show(to + seconds / 60); };
+      const go = () => { clearInterval(timer); if (visible) timer = setInterval(tick, 1000); };
+      const sweep = start => time => {
+        const k = Math.max(0, Math.min(1, (time - start) / SWEEP)), eased = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+        show(from + (to - from) * eased);
+        if (k < 1) requestAnimationFrame(sweep(start)); else { state = 'ticking'; go(); }
+      };
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (state === 'ticking') go();
+        else if (visible && state === 'waiting') { state = 'sweeping'; requestAnimationFrame(sweep(performance.now())); }
+      }, { threshold: .6 }).observe(chapter);
+    });
+  })();
+
   /* ---------------- WattNow: power outage simulation ---------------- */
   (function wattnow() {
     const section = $('#wattnow');
@@ -362,6 +407,7 @@
       set('total', T);
       set('today', today);
       set('pct', Math.round(frac * 100) + '%');
+      set('exact', (frac * 100).toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 1 }) + '%');
       const lit = Math.round(frac * BARS);
       [...bars.children].forEach((bar, i) => { bar.className = i < lit ? 'on' : ''; if (i === lit - 1 && frac < 1) bar.classList.add('now'); });
       stage.style.setProperty('--done', frac.toFixed(3));

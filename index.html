@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=16912bbd">
+<link rel="stylesheet" href="assets/css/site.css?v=96fafb2c">
 </head>
 <body>
 
@@ -116,7 +116,7 @@
     <div class="app-chips">
       <a class="app-chip" href="#wattnow"><img src="assets/img/wattnow/icon.png?v=2" alt="" width="34" height="34">WattNow</a>
       <a class="app-chip" href="#readly"><img src="assets/img/readly/icon.png?v=2" alt="" width="34" height="34">Readly</a>
-      <a class="app-chip" href="#heroes"><span class="hoh-chip" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 21V9l3-2v3h2V6l3-3 3 3v4h2V7l3 2v12h-6v-4a2 2 0 0 0-4 0v4z" fill="#e0b054"/></svg></span>Heroes of Hire</a>
+      <a class="app-chip" href="#heroes"><img src="assets/img/heroes/icon.svg" alt="" width="34" height="34">Heroes of Hire</a>
     </div>
   </div>
 </section>
@@ -134,7 +134,7 @@
     </div>
     <p class="tagline reveal" data-i18n-html="w.tagline">Your home battery, at a glance. Know in a second whether the house runs <em>on the grid</em> or on the battery.</p>
 
-    <div class="grid-2">
+    <div class="grid-2 w-grid">
       <div class="energy reveal" aria-live="polite">
         <div class="toast" id="w-toast" role="status">
           <img src="assets/img/wattnow/icon.png?v=2" alt="" width="38" height="38">
@@ -202,10 +202,16 @@
         </dl>
       </div>
 
-      <div class="phones reveal" aria-hidden="true">
-        <div class="phone back"><img data-src-en="assets/img/wattnow/iphone-en-stats.jpg" data-src-uk="assets/img/wattnow/iphone-uk-stats.jpg" src="assets/img/wattnow/iphone-en-stats.jpg" alt="" width="540" height="1174" loading="lazy"></div>
-        <div class="phone front"><img data-src-en="assets/img/wattnow/iphone-en-widgets.jpg" data-src-uk="assets/img/wattnow/iphone-uk-widgets.jpg" src="assets/img/wattnow/iphone-en-widgets.jpg" alt="" width="540" height="1174" loading="lazy"></div>
-        <div class="watch"><img data-src-en="assets/img/wattnow/watch-en-1-status.png?v=5" data-src-uk="assets/img/wattnow/watch-uk-1-status.png?v=5" src="assets/img/wattnow/watch-en-1-status.png?v=5" alt="" loading="lazy"></div>
+      <div class="stage reveal" aria-hidden="true">
+        <div class="stage-glow"></div>
+        <div class="stage-scene">
+          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-classic-grid.jpg" data-src-uk="assets/img/wattnow/look-uk-classic-grid.jpg" src="assets/img/wattnow/look-en-classic-grid.jpg" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-classic.jpg" data-src-uk="assets/img/wattnow/look-uk-classic.jpg" src="assets/img/wattnow/look-en-classic.jpg" alt="" width="540" height="1174" loading="lazy"></div>
+          <div class="fly f-station"><img data-src-en="assets/img/wattnow/widget-en-station.jpg" data-src-uk="assets/img/wattnow/widget-uk-station.jpg" src="assets/img/wattnow/widget-en-station.jpg" alt="" width="340" height="340" loading="lazy"></div>
+          <div class="fly f-horizon"><img data-src-en="assets/img/wattnow/widget-en-horizon.jpg" data-src-uk="assets/img/wattnow/widget-uk-horizon.jpg" src="assets/img/wattnow/widget-en-horizon.jpg" alt="" width="760" height="351" loading="lazy"></div>
+          <div class="fly f-schedule"><img data-src-en="assets/img/wattnow/widget-en-schedule.jpg?v=2" data-src-uk="assets/img/wattnow/widget-uk-schedule.jpg?v=2" src="assets/img/wattnow/widget-en-schedule.jpg?v=2" alt="" width="760" height="351" loading="lazy"></div>
+          <div class="watch w-house"><img class="on-grid" data-src-en="assets/img/wattnow/watch-en-classic-grid.jpg" data-src-uk="assets/img/wattnow/watch-uk-classic-grid.jpg" src="assets/img/wattnow/watch-en-classic-grid.jpg" alt="" width="328" height="400" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/watch-en-classic.jpg" data-src-uk="assets/img/wattnow/watch-uk-classic.jpg" src="assets/img/wattnow/watch-en-classic.jpg" alt="" width="328" height="400" loading="lazy"></div>
+          <div class="watch w-station"><img class="on-grid" data-src-en="assets/img/wattnow/watch-en-modern-grid.jpg" data-src-uk="assets/img/wattnow/watch-uk-modern-grid.jpg" src="assets/img/wattnow/watch-en-modern-grid.jpg" alt="" width="328" height="400" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/watch-en-modern.jpg" data-src-uk="assets/img/wattnow/watch-uk-modern.jpg" src="assets/img/wattnow/watch-en-modern.jpg" alt="" width="328" height="400" loading="lazy"></div>
+        </div>
       </div>
     </div>
 
@@ -220,17 +226,21 @@
     <div class="looks reveal">
       <h3 data-i18n="w.looks">Three looks, one app</h3>
       <p data-i18n="w.looksText">Choose yours in the settings: the data is the same, the design is different.</p>
+      <div class="looks-switch" role="group" aria-label="WattNow">
+        <button type="button" data-power="grid" aria-pressed="true" data-i18n="w.onGrid">On grid</button>
+        <button type="button" data-power="battery" aria-pressed="false" data-i18n="w.onBattery">On battery</button>
+      </div>
       <div class="looks-row">
         <figure>
-          <div class="phone"><img data-src-en="assets/img/wattnow/look-en-classic.jpg" data-src-uk="assets/img/wattnow/look-uk-classic.jpg" src="assets/img/wattnow/look-en-classic.jpg" alt="" width="540" height="1174" loading="lazy"></div>
+          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-classic-grid.jpg" data-src-uk="assets/img/wattnow/look-uk-classic-grid.jpg" src="assets/img/wattnow/look-en-classic-grid.jpg" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-classic.jpg" data-src-uk="assets/img/wattnow/look-uk-classic.jpg" src="assets/img/wattnow/look-en-classic.jpg" alt="" width="540" height="1174" loading="lazy"></div>
           <figcaption><b data-i18n="w.classic">Classic</b><span data-i18n="w.classicText">The house, the station and the dog</span></figcaption>
         </figure>
         <figure>
-          <div class="phone"><img data-src-en="assets/img/wattnow/look-en-modern.jpg" data-src-uk="assets/img/wattnow/look-uk-modern.jpg" src="assets/img/wattnow/look-en-modern.jpg" alt="" width="540" height="1174" loading="lazy"></div>
+          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-modern-grid.jpg" data-src-uk="assets/img/wattnow/look-uk-modern-grid.jpg" src="assets/img/wattnow/look-en-modern-grid.jpg" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-modern.jpg" data-src-uk="assets/img/wattnow/look-uk-modern.jpg" src="assets/img/wattnow/look-en-modern.jpg" alt="" width="540" height="1174" loading="lazy"></div>
           <figcaption><b data-i18n="w.modern">Modern</b><span data-i18n="w.modernText">The station and the energy flow</span></figcaption>
         </figure>
         <figure>
-          <div class="phone"><img data-src-en="assets/img/wattnow/look-en-modern2.jpg" data-src-uk="assets/img/wattnow/look-uk-modern2.jpg" src="assets/img/wattnow/look-en-modern2.jpg" alt="" width="540" height="1174" loading="lazy"></div>
+          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-modern2-grid.jpg" data-src-uk="assets/img/wattnow/look-uk-modern2-grid.jpg" src="assets/img/wattnow/look-en-modern2-grid.jpg" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-modern2.jpg" data-src-uk="assets/img/wattnow/look-uk-modern2.jpg" src="assets/img/wattnow/look-en-modern2.jpg" alt="" width="540" height="1174" loading="lazy"></div>
           <figcaption><b data-i18n="w.modern2">Modern 2</b><span data-i18n="w.modern2Text">The horizon: the day as an arc</span></figcaption>
         </figure>
       </div>
@@ -323,7 +333,7 @@
   <div class="wrap">
     <div class="chapter reveal" data-chapter><span class="clock" data-i18n="c3.time">01:10</span><span class="story" data-i18n="c3.story">Tomorrow is a job interview. One more question before bed.</span></div>
     <div class="app-head reveal">
-      <span class="hoh-icon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M4 21V9l3-2v3h2V6l3-3 3 3v4h2V7l3 2v12h-6v-4a2 2 0 0 0-4 0v4z" fill="#e0b054"/></svg></span>
+      <img class="hoh-icon" src="assets/img/heroes/icon.svg" alt="Heroes of Hire icon" width="64" height="64">
       <div>
         <div class="app-kicker"><span data-i18n="h.kicker">Web · Java interview preparation</span><span class="badge-dev" data-i18n="h.dev">Beta</span></div>
         <h2 id="heroes-title">Heroes of Hire</h2>
@@ -440,6 +450,6 @@
 
 <script src="assets/js/i18n.js?v=445e585b"></script>
 <script src="assets/js/scene.js?v=2f6f1f39"></script>
-<script src="assets/js/site.js?v=10df33fe"></script>
+<script src="assets/js/site.js?v=30d16eb5"></script>
 </body>
 </html>

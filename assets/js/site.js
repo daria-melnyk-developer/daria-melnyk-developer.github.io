@@ -198,6 +198,46 @@
     }, { threshold: 0.6 }).observe($('.energy', section));
 
     listeners.push(render);
+
+    // The phone on the stage turns a little after the pointer
+    const stage = $('.stage', section);
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      section.addEventListener('pointermove', e => {
+        const r = stage.getBoundingClientRect();
+        const near = v => Math.max(-1, Math.min(1, v)).toFixed(3);
+        stage.style.setProperty('--mx', near((e.clientX - r.left - r.width / 2) / r.width));
+        stage.style.setProperty('--my', near((e.clientY - r.top - r.height / 2) / r.height));
+      });
+    }
+
+    // The three looks: with the power on and on battery. They change by themselves until the visitor chooses
+    const looks = $('.looks', section), buttons = $$('.looks-switch button', looks);
+    const show = power => {
+      looks.classList.toggle('battery', power === 'battery');
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.power === power)));
+    };
+    let chosen = matchMedia('(prefers-reduced-motion: reduce)').matches, timer = 0;
+    buttons.forEach(b => b.addEventListener('click', () => { chosen = true; clearInterval(timer); show(b.dataset.power); }));
+    new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting && !chosen) timer = setInterval(() => show(looks.classList.contains('battery') ? 'grid' : 'battery'), 5000);
+    }, { threshold: 0.3 }).observe(looks);
+  })();
+
+  /* ---------------- Heroes of Hire: wake the server early ---------------- */
+  // It sleeps when nobody plays and needs up to half a minute to start. One small request at the visitor's first
+  // move, and one more at the Heroes chapter, so the gates are open by the time they are clicked.
+  (function wakeHeroes() {
+    const link = $('.gate-btn'), section = $('#heroes');
+    if (!link || !section) return;
+    let last = 0;
+    const wake = () => {
+      if (last && Date.now() - last < 240000) return;
+      last = Date.now();
+      fetch(link.origin + '/actuator/health', { mode: 'no-cors', credentials: 'omit', cache: 'no-store' }).catch(() => {});
+    };
+    ['scroll', 'pointerdown', 'keydown'].forEach(type => addEventListener(type, wake, { once: true, passive: true }));
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) wake(); }).observe(section);
   })();
 
   /* ---------------- Readly: reading plan (same rules as ReadingPlanCalculator) ---------------- */

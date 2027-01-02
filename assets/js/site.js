@@ -355,6 +355,9 @@
     const fmtDate = (d, withWeekday) => d.toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-US',
       withWeekday ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' });
 
+    // Nine pages are already read today, as on the phone beside the planner. The steps add to them, a typed page starts a new day
+    let readToday = 9;
+
     // While a field is cleared for typing, the plan keeps using the old number shown as its hint
     const num = el => parseInt(el.value === '' ? el.placeholder : el.value, 10);
     function render() {
@@ -362,7 +365,7 @@
       const done = Math.max(0, Math.min(T, num(current) || 0));
       const ring = $('#r-ring'), C = 2 * Math.PI * 42;
       const frac = done / T;
-      const show = (today, daily = 0) => { updateStage(done, T, frac, today); updateWidgets(done, T, frac, daily); };
+      const show = (today, left = null) => { updateStage(done, T, frac, today); updateWidgets(done, T, frac, left); };
       ring.style.strokeDashoffset = String(C * (1 - frac));
       $('#r-pct').textContent = Math.round(frac * 100) + '%';
 
@@ -388,11 +391,11 @@
         return;
       }
 
-      // ReadingGoalCalculator: dailyTarget = ceil(remaining / remainingDays)
-      const daily = Math.ceil(remaining / remainingDays);
+      // ReadingGoalCalculator: the goal is set in the morning, so the pages read today count towards it
+      const daily = Math.ceil((remaining + readToday) / remainingDays);
       perDay.innerHTML = `${daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily })}<small>${t('r.until', { date: fmtDate(target) })} · ${t('r.left', { n: remaining })}</small>`;
 
-      show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }), daily);
+      show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }), Math.max(0, daily - readToday));
     }
 
     // The reading room beside the planner: its shelf fills with the pages read, the two widgets show the same numbers,
@@ -424,14 +427,14 @@
     }
 
     // The Home Screen widgets under the text say what the app's own widgets would say for this plan
-    function updateWidgets(done, T, frac, daily) {
+    function updateWidgets(done, T, frac, left) {
       const set = (key, text) => $$(`[data-rs=${key}]`, widgets).forEach(el => { el.textContent = text; });
       const pagesToday = n => t('r.today.' + new Intl.PluralRules(lang).select(n), { n });
       set('page', done);
       set('total', T);
       set('pct', Math.round(frac * 100) + '%');
       set('ofPages', t('r.ofPages', { n: done, total: T }));
-      set('leftToday', done >= T ? t('r.finished') : daily ? pagesToday(daily) : '');
+      set('leftToday', done >= T ? t('r.finished') : left === null ? '' : left ? pagesToday(left) : t('r.todayDone'));
       set('oneLeft', pagesToday(1));
       set('streak', t('r.streak'));
       light(widgetBars, frac);
@@ -467,12 +470,14 @@
       }
     }, { threshold: .35 }).observe(stage);
     $$('[data-add]').forEach(b => b.addEventListener('click', () => {
-      current.value = Math.min(num(total) || 1, (num(current) || 0) + Number(b.dataset.add));
+      const page = num(current) || 0;
+      current.value = Math.min(num(total) || 1, page + Number(b.dataset.add));
+      readToday += Math.max(0, current.value - page);
       planned();
       render();
     }));
 
-    [total, current, date].forEach(el => el.addEventListener('input', () => { planned(); render(); }));
+    [total, current, date].forEach(el => el.addEventListener('input', () => { if (el !== date) readToday = 0; planned(); render(); }));
     [total, current].forEach(el => {
       el.addEventListener('focus', () => { if (el.value !== '') { el.placeholder = el.value; el.value = ''; } });
       el.addEventListener('blur', () => { if (el.value === '') el.value = el.placeholder; el.placeholder = ''; render(); });

@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=8660dd01">
+<link rel="stylesheet" href="assets/css/site.css?v=20577f01">
 </head>
 <body>
 
@@ -133,8 +133,13 @@
       </div>
     </div>
     <p class="tagline reveal" data-i18n-html="w.tagline">Your home battery, at a glance. Know in a second whether the house runs <em>on the grid</em> or on the battery.</p>
+    <div class="store-row store-top reveal">
+      <a class="store" href="https://apps.apple.com/app/id6834900654" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>App Store</a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.dariamelnyk.wattnow" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.6v18.8c0 .4.5.7.9.4l10.6-9.4c.3-.2.3-.6 0-.8L4.9 2.2c-.4-.3-.9 0-.9.4zm12.8 7.7 3.4-1.9c.6-.4.6-1.2 0-1.6L6.8 1z"/></svg>Google Play</a>
+    </div>
 
     <div class="grid-2 w-grid">
+      <div class="w-side">
       <div class="energy reveal" aria-live="polite">
         <div class="toast" id="w-toast" role="status">
           <img src="assets/img/wattnow/icon.png?v=2" alt="" width="38" height="38">
@@ -202,10 +207,22 @@
         </dl>
       </div>
 
-      <div class="stage reveal" id="w-stage" aria-hidden="true">
+      <div class="looks reveal" id="w-looks" data-look="classic">
+        <h3 data-i18n="w.looks">Three looks, one app</h3>
+        <div class="looks-switch" role="group" aria-label="Three looks, one app" data-i18n-label="w.looks">
+          <button type="button" data-look="classic" aria-pressed="true" data-i18n="w.classic">Classic</button>
+          <button type="button" data-look="modern" aria-pressed="false" data-i18n="w.modern">Modern</button>
+          <button type="button" data-look="modern2" aria-pressed="false" data-i18n="w.modern2">Modern 2</button>
+        </div>
+        <p class="looks-text"><span data-look="classic" data-i18n="w.classicText">The answer and a house that changes with the seasons</span><span data-look="modern" data-i18n="w.modernText">The answer and the station with its energy flow</span><span data-look="modern2" data-i18n="w.modern2Text">The answer under a glowing arc</span></p>
+        <p data-i18n="w.looksText">Choose yours in the settings: the data is the same, the design is different.</p>
+      </div>
+      </div>
+
+      <div class="stage reveal" id="w-stage" data-look="classic" aria-hidden="true">
         <div class="stage-glow"></div>
         <div class="stage-scene">
-          <div class="phone"><span class="phone-back"><img src="assets/img/wattnow/icon.png" alt="" width="64" height="64" loading="lazy"></span><img class="on-grid" data-src-en="assets/img/wattnow/look-en-classic-grid.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-classic-grid.jpg?v=2" src="assets/img/wattnow/look-en-classic-grid.jpg?v=2" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-classic.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-classic.jpg?v=2" src="assets/img/wattnow/look-en-classic.jpg?v=2" alt="" width="540" height="1174" loading="lazy"></div>
+          <div class="phone"><span class="phone-back"><img src="assets/img/wattnow/icon.png" alt="" width="64" height="64" loading="lazy"></span><img class="on-grid" data-look="classic" data-src-en="assets/img/wattnow/look-en-classic-grid.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-classic-grid.jpg?v=3" src="assets/img/wattnow/look-en-classic-grid.jpg?v=3" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-look="classic" data-src-en="assets/img/wattnow/look-en-classic.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-classic.jpg?v=3" src="assets/img/wattnow/look-en-classic.jpg?v=3" alt="" width="540" height="1174" loading="lazy"><img class="on-grid" data-look="modern" data-src-en="assets/img/wattnow/look-en-modern-grid.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-modern-grid.jpg?v=3" src="assets/img/wattnow/look-en-modern-grid.jpg?v=3" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-look="modern" data-src-en="assets/img/wattnow/look-en-modern.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-modern.jpg?v=3" src="assets/img/wattnow/look-en-modern.jpg?v=3" alt="" width="540" height="1174" loading="lazy"><img class="on-grid" data-look="modern2" data-src-en="assets/img/wattnow/look-en-modern2-grid.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-modern2-grid.jpg?v=3" src="assets/img/wattnow/look-en-modern2-grid.jpg?v=3" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-look="modern2" data-src-en="assets/img/wattnow/look-en-modern2.jpg?v=3" data-src-uk="assets/img/wattnow/look-uk-modern2.jpg?v=3" src="assets/img/wattnow/look-en-modern2.jpg?v=3" alt="" width="540" height="1174" loading="lazy"></div>
           <div class="fly f-station"><img class="on-grid" data-src-en="assets/img/wattnow/widget-en-station-grid.jpg" data-src-uk="assets/img/wattnow/widget-uk-station-grid.jpg" src="assets/img/wattnow/widget-en-station-grid.jpg" alt="" width="340" height="340" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/widget-en-station.jpg" data-src-uk="assets/img/wattnow/widget-uk-station.jpg" src="assets/img/wattnow/widget-en-station.jpg" alt="" width="340" height="340" loading="lazy"></div>
           <div class="fly f-horizon"><img class="on-grid" data-src-en="assets/img/wattnow/widget-en-horizon-grid.jpg" data-src-uk="assets/img/wattnow/widget-uk-horizon-grid.jpg" src="assets/img/wattnow/widget-en-horizon-grid.jpg" alt="" width="760" height="351" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/widget-en-horizon.jpg" data-src-uk="assets/img/wattnow/widget-uk-horizon.jpg" src="assets/img/wattnow/widget-en-horizon.jpg" alt="" width="760" height="351" loading="lazy"></div>
           <div class="fly f-schedule"><img class="on-grid" data-src-en="assets/img/wattnow/widget-en-schedule-grid.jpg" data-src-uk="assets/img/wattnow/widget-uk-schedule-grid.jpg" src="assets/img/wattnow/widget-en-schedule-grid.jpg" alt="" width="760" height="351" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/widget-en-schedule.jpg?v=2" data-src-uk="assets/img/wattnow/widget-uk-schedule.jpg?v=2" src="assets/img/wattnow/widget-en-schedule.jpg?v=2" alt="" width="760" height="351" loading="lazy"></div>
@@ -218,36 +235,13 @@
 
     <ul class="features reveal">
       <li><b data-i18n="w.f1t">Outage alerts</b><span data-i18n="w.f1">A notification the moment the power goes out and when it comes back.</span></li>
-      <li><b data-i18n="w.f2t">Time left</b><span data-i18n="w.f2">Charge, remaining energy and how long the battery lasts at the current load.</span></li>
+      <li><b data-i18n="w.f2t">Time left</b><span data-i18n="w.f2">The main screen says at once whether there is power, how long the battery will last and when power is due back on the schedule.</span></li>
       <li><b data-i18n="w.f3t">Watch, widgets, Live Activity</b><span data-i18n="w.f3">Status on the wrist and in the Dynamic Island. Five Home Screen widgets: the station, the outage schedule, the day ahead, the horizon and the dog at home. The station and the schedule also fit the Lock Screen.</span></li>
-      <li><b data-i18n="w.f4t">Outage schedules</b><span data-i18n="w.f4">DTEK schedules for Kyiv, Dnipro and Odesa next to real outages.</span></li>
+      <li><b data-i18n="w.f4t">Outage schedules</b><span data-i18n="w.f4">DTEK schedules for Kyiv, Dnipro, Odesa and their regions next to real outages.</span></li>
       <li><b data-i18n="w.f5t">Works on your home Wi-Fi</b><span data-i18n="w.f5">The app talks to the station directly over the local network, with no server in between.</span></li>
     </ul>
 
-    <div class="looks reveal">
-      <h3 data-i18n="w.looks">Three looks, one app</h3>
-      <p data-i18n="w.looksText">Choose yours in the settings: the data is the same, the design is different.</p>
-      <div class="looks-switch" role="group" aria-label="WattNow">
-        <button type="button" data-power="grid" aria-pressed="true" data-i18n="w.onGrid">On grid</button>
-        <button type="button" data-power="battery" aria-pressed="false" data-i18n="w.onBattery">On battery</button>
-      </div>
-      <div class="looks-row">
-        <figure>
-          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-classic-grid.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-classic-grid.jpg?v=2" src="assets/img/wattnow/look-en-classic-grid.jpg?v=2" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-classic.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-classic.jpg?v=2" src="assets/img/wattnow/look-en-classic.jpg?v=2" alt="" width="540" height="1174" loading="lazy"></div>
-          <figcaption><b data-i18n="w.classic">Classic</b><span data-i18n="w.classicText">The house, the station and the dog</span></figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-modern-grid.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-modern-grid.jpg?v=2" src="assets/img/wattnow/look-en-modern-grid.jpg?v=2" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-modern.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-modern.jpg?v=2" src="assets/img/wattnow/look-en-modern.jpg?v=2" alt="" width="540" height="1174" loading="lazy"></div>
-          <figcaption><b data-i18n="w.modern">Modern</b><span data-i18n="w.modernText">The station and the energy flow</span></figcaption>
-        </figure>
-        <figure>
-          <div class="phone"><img class="on-grid" data-src-en="assets/img/wattnow/look-en-modern2-grid.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-modern2-grid.jpg?v=2" src="assets/img/wattnow/look-en-modern2-grid.jpg?v=2" alt="" width="540" height="1174" loading="lazy"><img class="on-batt" data-src-en="assets/img/wattnow/look-en-modern2.jpg?v=2" data-src-uk="assets/img/wattnow/look-uk-modern2.jpg?v=2" src="assets/img/wattnow/look-en-modern2.jpg?v=2" alt="" width="540" height="1174" loading="lazy"></div>
-          <figcaption><b data-i18n="w.modern2">Modern 2</b><span data-i18n="w.modern2Text">The horizon: the day as an arc</span></figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="widgets reveal" aria-hidden="true">
+    <div class="widgets w-widgets reveal" aria-hidden="true">
       <img data-src-en="assets/img/wattnow/widget-en-day.jpg?v=2" data-src-uk="assets/img/wattnow/widget-uk-day.jpg?v=2" src="assets/img/wattnow/widget-en-day.jpg?v=2" alt="" width="760" height="351" loading="lazy">
       <img data-src-en="assets/img/wattnow/widget-en-schedule.jpg?v=2" data-src-uk="assets/img/wattnow/widget-uk-schedule.jpg?v=2" src="assets/img/wattnow/widget-en-schedule.jpg?v=2" alt="" width="760" height="351" loading="lazy">
       <img data-src-en="assets/img/wattnow/widget-en-horizon.jpg" data-src-uk="assets/img/wattnow/widget-uk-horizon.jpg" src="assets/img/wattnow/widget-en-horizon.jpg" alt="" width="760" height="351" loading="lazy">
@@ -278,6 +272,10 @@
           </div>
         </div>
         <p class="tagline reveal" data-i18n-html="r.tagline">Pick a finish date. Readly works out <em>how much to read each day</em>, and turns finishing a book into a small daily habit.</p>
+        <div class="store-row store-top reveal">
+          <a class="store" href="https://apps.apple.com/app/id6833356733" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>App Store</a>
+          <a class="store" href="https://play.google.com/store/apps/details?id=com.dariane.readly" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.6v18.8c0 .4.5.7.9.4l10.6-9.4c.3-.2.3-.6 0-.8L4.9 2.2c-.4-.3-.9 0-.9.4zm12.8 7.7 3.4-1.9c.6-.4.6-1.2 0-1.6L6.8 1z"/></svg>Google Play</a>
+        </div>
       </div>
       <div class="stage r-stage reveal" id="r-stage" data-shelf="empty" data-screen="today" aria-hidden="true">
         <div class="room">
@@ -468,8 +466,8 @@
   </div>
 </footer>
 
-<script src="assets/js/i18n.js?v=bb44f803"></script>
+<script src="assets/js/i18n.js?v=5b602522"></script>
 <script src="assets/js/scene.js?v=2f6f1f39"></script>
-<script src="assets/js/site.js?v=c54fba70"></script>
+<script src="assets/js/site.js?v=dcb48f2d"></script>
 </body>
 </html>

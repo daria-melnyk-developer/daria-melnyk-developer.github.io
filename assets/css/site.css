@@ -141,6 +141,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
   transition: background .2s;
 }
 .store:hover { background: #fff; }
+.store-top { gap: 10px; margin-top: 22px; }
+.store-top .store { padding: 8px 16px; font-size: 14px; }
 /* Dark text on a light button: the shadow that helps text on the night scene only blurs it here */
 .store { text-shadow: none; }
 
@@ -198,14 +200,21 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 
 /* Two screenshots on top of each other: with the power on and on battery. The switch fades between them */
 .on-grid, .on-batt { transition: opacity .9s ease; }
-.stage .on-batt, .looks .on-batt { position: absolute; inset: 0; opacity: 0; }
-.stage .phone, .stage .watch, .looks .phone { --pad: 9px; }
-.stage .phone .on-batt, .stage .watch .on-batt, .looks .phone .on-batt { inset: var(--pad); width: calc(100% - 2 * var(--pad)); }
-.outage .stage .on-batt, .looks.battery .on-batt { opacity: 1; }
+.stage .on-batt { position: absolute; inset: 0; opacity: 0; }
+.stage .phone, .stage .watch { --pad: 9px; }
+.stage .phone .on-batt, .stage .watch .on-batt { inset: var(--pad); width: calc(100% - 2 * var(--pad)); }
+.outage .stage .on-batt { opacity: 1; }
+/* The phone has both screenshots of all three looks; only the chosen look is seen */
+.stage .phone .on-grid:not([data-look=classic]) { position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); }
+.stage[data-look=classic] .phone > img:not([data-look=classic]), .stage[data-look=modern] .phone > img:not([data-look=modern]), .stage[data-look=modern2] .phone > img:not([data-look=modern2]) { opacity: 0; }
 
 /* WattNow stage: the phone faces the visitor and turns all the way round when dragged. The widgets fly out of it
    once it is in view. When the power goes out in the demo next to it, the garland fades and the light turns amber */
-.w-grid { grid-template-columns: .92fr 1.08fr; gap: 32px; }
+#wattnow { padding: 66px 0 90px; }
+#wattnow .chapter { margin-bottom: 26px; padding-top: 16px; }
+#wattnow .tagline { max-width: none; margin-top: 20px; }
+#wattnow .features { margin-top: 36px; }
+.w-grid { grid-template-columns: .92fr 1.08fr; gap: 32px; margin-top: 30px; }
 .stage { position: relative; height: 680px; perspective: 1300px; --rx: 0deg; --ry: 0deg; --glow: 64, 224, 140; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .stage.dragging { cursor: grabbing; }
 .stage img { pointer-events: none; }
@@ -286,8 +295,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
 @media (max-width: 480px) {
   .stage { height: 560px; }
   .stage .phone { left: 50%; width: 228px; margin-left: -114px; }
-  .f-station { left: 5%; top: 150px; width: 92px; }
-  .f-horizon { right: 0; top: 60px; width: 160px; }
+  .f-station { left: 2%; top: 226px; width: 92px; }
+  .f-horizon { right: 0; top: 16px; width: 160px; }
   .f-schedule { right: 0; top: 292px; width: 160px; }
   .stage .watch { top: 386px; width: 108px; border-radius: 32px; --pad: 7px; padding: 7px; }
   .stage .watch img { border-radius: 25px; }
@@ -299,31 +308,31 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
   .fly, .on-grid, .on-batt { transition: none; }
 }
 
-/* WattNow: the three looks of the app side by side; a swipeable strip on narrow screens */
-.looks { margin-top: 56px; }
-.looks h3 { margin: 0 0 8px; }
-.looks > p { margin: 0; color: var(--mute); }
-.looks-switch { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border-radius: 999px; background: #0c0e14; border: 1px solid rgba(255, 255, 255, .1); }
+/* WattNow: the three looks of the app. The buttons stand next to the phone on the stage and change its screen */
+.looks { margin-top: 34px; }
+.looks h3 { margin: 0; }
+.looks p { margin: 10px 0 0; max-width: 420px; color: var(--mute); font-size: 15px; }
+.looks-switch { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 999px; background: #0c0e14; border: 1px solid rgba(255, 255, 255, .1); }
 .looks-switch button { padding: 9px 20px; border: 0; border-radius: 999px; background: none; color: var(--mute); font: 600 15px var(--font); cursor: pointer; transition: background .3s, color .3s; }
 .looks-switch button[aria-pressed=true] { background: rgba(64, 224, 140, .18); color: #6df0ab; }
-.looks-switch [data-power=battery][aria-pressed=true] { background: rgba(255, 176, 32, .18); color: var(--w-amber); }
-.looks-row { display: flex; justify-content: center; gap: 48px; margin-top: 32px; }
-.looks-row figure { margin: 0; flex: 0 1 270px; min-width: 0; text-align: center; }
-.looks-row .phone { position: relative; width: 100%; }
-.looks-row .phone img { display: block; height: auto; }
-.looks-row figcaption { margin-top: 20px; }
-.looks-row figcaption b { display: block; }
-.looks-row figcaption span { color: var(--mute); font-size: 15px; }
-@media (max-width: 920px) {
-  .looks-row { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding: 4px 4px 32px; }
-  .looks-row figure { flex: 0 0 230px; scroll-snap-align: center; }
-}
+.outage .looks-switch button[aria-pressed=true] { background: rgba(255, 176, 32, .18); color: var(--w-amber); }
+/* The three captions share one place, so the page doesn't move when they change */
+.looks .looks-text { display: grid; color: var(--ink); }
+.looks-text span { grid-area: 1 / 1; visibility: hidden; }
+.looks[data-look=classic] span[data-look=classic], .looks[data-look=modern] span[data-look=modern], .looks[data-look=modern2] span[data-look=modern2] { visibility: visible; }
+@media (max-width: 480px) { .looks-switch button { padding: 9px 13px; font-size: 14px; white-space: nowrap; } }
 
 /* Home Screen widgets: real screenshots, rounded like on the phone */
 .widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; max-width: 860px; margin: 44px auto 0; }
 .widgets img {
   width: 100%; height: auto; border-radius: 7.6% / 16.4%;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px rgba(0, 0, 0, .55);
+}
+/* WattNow's four widgets stand in one row; a swipeable strip on narrow screens */
+.w-widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; margin-top: 30px; }
+@media (max-width: 920px) {
+  .w-widgets { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 26px; }
+  .w-widgets img { flex: none; width: 280px; scroll-snap-align: center; }
 }
 
 /* Reveal on scroll */
@@ -423,10 +432,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
    two live widgets in it, and the planner is a strip under it, so the numbers are seen changing as pages are added */
 #readly { padding-top: 66px; }
 #readly .chapter { margin-bottom: 18px; padding-top: 16px; }
-#readly .dial { --dial: 64px; }
-#readly .clock { font-size: 46px; }
+#readly .dial, #wattnow .dial { --dial: 64px; }
+#readly .clock, #wattnow .clock { font-size: 46px; }
 #readly .story { max-width: 24ch; font-size: 16px; }
-#readly h2 { font-size: 72px; }
+#readly h2, #wattnow h2 { font-size: 72px; }
 #readly .tagline { font-size: 22px; max-width: 32ch; margin-top: 20px; color: #efe9dc; }
 .r-grid { grid-template-columns: .74fr 1.26fr; gap: 22px 40px; margin-top: 0; }
 .r-stage { height: clamp(408px, 100vh - 252px, 590px); margin-top: -62px; border-radius: 28px; overflow: hidden; --glow: 255, 168, 82; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 0 80px rgba(255, 168, 82, .16); }
@@ -521,7 +530,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
   .f-pages, .f-cover { right: 10px; width: 200px; }
 }
 @media (max-width: 480px) {
-  #readly h2 { font-size: 60px; }
+  #readly h2, #wattnow h2 { font-size: 60px; }
   .r-stage { height: 440px; }
   .r-stage .phone { left: 12px; top: 22px; width: 212px; }
   .r-stage .stage-scene { transform-origin: 118px 50%; }
@@ -746,7 +755,7 @@ footer { background: rgba(6, 7, 12, .94); }
   .app-chips { margin-top: 20px; gap: 10px 20px; }
   .app { padding: 80px 0 100px; }
   .app .chapter, .about .chapter { grid-template-columns: auto 1fr; margin-bottom: 44px; }
-  .dial, #readly .dial { --dial: 92px; }
+  .dial, #readly .dial, #wattnow .dial { --dial: 92px; }
   .hero .dial { --dial: 56px; }
   .app .story, .about .story, #readly .story { grid-column: 1 / 3; max-width: none; margin-top: 6px; }
   .hero .chapter { gap: 14px; flex-wrap: nowrap; }

@@ -303,18 +303,21 @@
 
     spinnable($('#w-stage'));
 
-    // The three looks: with the power on and on battery. They change by themselves until the visitor chooses
-    const looks = $('.looks', section), buttons = $$('.looks-switch button', looks);
-    const show = power => {
-      looks.classList.toggle('battery', power === 'battery');
-      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.power === power)));
+    // The three looks on the stage phone. They change by themselves until the visitor chooses one or switches the power
+    const looks = $('#w-looks'), stage = $('#w-stage'), buttons = $$('button', looks);
+    const show = look => {
+      looks.dataset.look = stage.dataset.look = look;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === look)));
     };
     let chosen = matchMedia('(prefers-reduced-motion: reduce)').matches, timer = 0;
-    buttons.forEach(b => b.addEventListener('click', () => { chosen = true; clearInterval(timer); show(b.dataset.power); }));
+    const stop = () => { chosen = true; clearInterval(timer); };
+    buttons.forEach(b => b.addEventListener('click', () => { stop(); show(b.dataset.look); }));
+    $('#w-toggle').addEventListener('click', stop);
     new IntersectionObserver(([entry]) => {
       clearInterval(timer);
-      if (entry.isIntersecting && !chosen) timer = setInterval(() => show(looks.classList.contains('battery') ? 'grid' : 'battery'), 5000);
-    }, { threshold: 0.3 }).observe(looks);
+      const order = buttons.map(b => b.dataset.look);
+      if (entry.isIntersecting && !chosen) timer = setInterval(() => show(order[(order.indexOf(looks.dataset.look) + 1) % order.length]), 5000);
+    }, { threshold: 0.3 }).observe(stage);
   })();
 
   /* ---------------- Heroes of Hire: wake the server early ---------------- */

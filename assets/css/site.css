@@ -550,7 +550,48 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; }
   .rw-cover span { font-size: 10px; }
   .rw-cover strong { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .rw, .lamp { animation: none; } .room img, .r-stage .phone > img, .rw-bars i, .rw-line i, .s-live, .s-live i i { transition: none; } }
+/* Readly's four widgets, measured from the real ones (760 x 351) in cqw, so they scale as pictures do */
+.hw {
+  container-type: inline-size; position: relative; aspect-ratio: 760 / 351; overflow: hidden; border-radius: 7.6% / 16.4%; color: #fff;
+  background: linear-gradient(#292b2b, #171a19); line-height: 1.25; text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 50px rgba(0, 0, 0, .55);
+}
+.hw b { font-weight: 600; }
+.hw u { position: absolute; right: 5cqw; display: grid; place-items: center; width: 9.2cqw; height: 9.2cqw; border-radius: 50%; text-decoration: none; font: 400 6.4cqw/1 var(--font); background: rgba(56, 203, 124, .2); color: #38cb7c; }
+.hw-line { display: block; height: 1.3cqw; border-radius: 9px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.hw-line i { display: block; height: 100%; width: calc(var(--done, 0) * 100%); border-radius: inherit; background: #38cb7c; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.hw-streak { position: absolute; left: 5cqw; top: 4.8cqw; display: flex; align-items: center; gap: 2.4cqw; font-size: 3.3cqw; font-weight: 500; color: #a3a8a5; }
+.hw-streak svg { width: 3.5cqw; height: 3.5cqw; color: #38cb7c; }
+.hw-pages { background: radial-gradient(circle at calc(var(--done, 0) * 100%) 60%, rgba(255, 168, 72, .36), transparent 58%), linear-gradient(#25262b, #131418); }
+.hw-row { position: absolute; inset: 4.4cqw 5cqw auto; display: flex; justify-content: space-between; font-size: 3.5cqw; color: rgba(255, 255, 255, .82); }
+.hw-row ~ .hw-row { inset: auto 5cqw 3cqw; }
+.hw-row strong { font-size: 10cqw; font-weight: 200; line-height: 1; color: #fff; }
+.hw-row strong i { margin-left: 1cqw; font-size: 3.8cqw; font-style: normal; font-weight: 400; color: rgba(255, 255, 255, .6); }
+.hw .rw-bars { position: absolute; left: 5cqw; right: 5cqw; bottom: 11.4cqw; height: 13.4cqw; margin: 0; gap: .55cqw; }
+.hw-cover { background: radial-gradient(circle at 22% 62%, rgba(150, 128, 40, .6), transparent 60%), linear-gradient(100deg, #2e2b1c, #1a1a19 75%); }
+.hw-cover img { position: absolute; left: 5cqw; top: 4.7cqw; width: 28.7cqw; height: 36.7cqw; object-fit: cover; border-radius: 2cqw; box-shadow: none; }
+.hw-cover div { position: absolute; left: 38cqw; top: 4.6cqw; width: 35.6cqw; font-size: 3.5cqw; }
+.hw-cover b, .hw-cover span { display: block; }
+.hw-cover b { font-size: 4.2cqw; }
+.hw-cover span { color: rgba(255, 255, 255, .72); }
+.hw-cover .hw-line { margin: 3.4cqw 0 1.6cqw; background: rgba(255, 255, 255, .3); }
+.hw-cover .hw-line i { background: #ffd27a; }
+.hw-cover em { position: absolute; left: 0; top: 29.8cqw; font-style: normal; color: #ffd27a; }
+.hw-cover strong { position: absolute; right: 5.4cqw; top: 17.4cqw; font-size: 7.2cqw; line-height: 1.2; }
+.hw-cover u { bottom: 4.6cqw; background: rgba(255, 255, 255, .2); color: #fff; }
+.hw-books div { position: absolute; left: 5cqw; right: 5cqw; top: 11.1cqw; font-size: 3.3cqw; color: #a3a8a5; }
+.hw-books div + div { top: 24.7cqw; }
+.hw-books b { display: flex; align-items: center; gap: 1.6cqw; font-size: 3.6cqw; color: #fff; }
+.hw-books b svg { width: 3.2cqw; height: 3.2cqw; color: #38cb7c; }
+.hw-books .hw-line { width: 77.8cqw; margin: .8cqw 0 1cqw; }
+.hw-books u { right: 0; top: 1.2cqw; }
+.hw-days { position: absolute; inset: 11.2cqw 5cqw 4.6cqw; display: grid; grid-auto-flow: column; grid-template: repeat(7, 1fr) / repeat(20, 1fr); gap: .95cqw; }
+.hw-days i { border-radius: .8cqw; background: rgba(255, 255, 255, .11); }
+.hw-days .on { background: #38cb7c; }
+.hw-days .some { background: #2c9460; }
+.hw-days .later { visibility: hidden; }
+.hw-days .today { box-shadow: 0 0 0 .4cqw #fff; }
+@media (prefers-reduced-motion: reduce) { .rw, .lamp { animation: none; } .room img, .r-stage .phone > img, .rw-bars i, .rw-line i, .hw-line i, .s-live, .s-live i i { transition: none; } }
 
 /* ---------- Heroes of Hire ---------- */
 .hoh-icon { box-shadow: 0 0 34px rgba(255, 182, 72, .35); }

@@ -362,7 +362,7 @@
       const done = Math.max(0, Math.min(T, num(current) || 0));
       const ring = $('#r-ring'), C = 2 * Math.PI * 42;
       const frac = done / T;
-      const show = today => updateStage(done, T, frac, today);
+      const show = (today, daily = 0) => { updateStage(done, T, frac, today); updateWidgets(done, T, frac, daily); };
       ring.style.strokeDashoffset = String(C * (1 - frac));
       $('#r-pct').textContent = Math.round(frac * 100) + '%';
 
@@ -392,17 +392,50 @@
       const daily = Math.ceil(remaining / remainingDays);
       perDay.innerHTML = `${daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily })}<small>${t('r.until', { date: fmtDate(target) })} · ${t('r.left', { n: remaining })}</small>`;
 
-      show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }));
+      show(daily === 1 ? t('r.perDayOne') : t('r.perDay', { n: daily }), daily);
     }
 
     // The reading room beside the planner: its shelf fills with the pages read, the two widgets show the same numbers,
     // and the phone goes through its screens until the visitor starts planning
     const stage = $('#r-stage'), bars = $('.rw-bars', stage), BARS = 56;
-    for (let i = 0; i < BARS; i++) {
-      const bar = document.createElement('i');
-      bar.style.height = (86 + Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1) * 14).toFixed(1) + '%';
-      bar.style.transitionDelay = i * 9 + 'ms';
-      bars.appendChild(bar);
+    const widgets = $('#r-widgets'), widgetBars = $('.rw-bars', widgets);
+    [bars, widgetBars].forEach(box => {
+      for (let i = 0; i < BARS; i++) {
+        const bar = document.createElement('i');
+        bar.style.height = (86 + Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1) * 14).toFixed(1) + '%';
+        bar.style.transitionDelay = i * 9 + 'ms';
+        box.appendChild(bar);
+      }
+    });
+    const light = (box, frac) => {
+      const lit = Math.round(frac * BARS);
+      [...box.children].forEach((bar, i) => { bar.className = i < lit ? 'on' : ''; if (i === lit - 1 && frac < 1) bar.classList.add('now'); });
+    };
+
+    // Twenty weeks of reading days, Monday first: twelve in a row up to today, and two earlier ones
+    const weekday = (today.getDay() + 6) % 7, now = 19 * 7 + weekday;
+    for (let i = 0; i < 140; i++) {
+      const day = document.createElement('i');
+      if (i > now) day.className = 'later';
+      else if (i > now - 12) day.className = i % 3 ? 'on' : 'on some';
+      else if (i === 46 || i === 107) day.className = 'on';
+      if (i === now) day.classList.add('today');
+      $('.hw-days', widgets).appendChild(day);
+    }
+
+    // The Home Screen widgets under the text say what the app's own widgets would say for this plan
+    function updateWidgets(done, T, frac, daily) {
+      const set = (key, text) => $$(`[data-rs=${key}]`, widgets).forEach(el => { el.textContent = text; });
+      const pagesToday = n => t('r.today.' + new Intl.PluralRules(lang).select(n), { n });
+      set('page', done);
+      set('total', T);
+      set('pct', Math.round(frac * 100) + '%');
+      set('ofPages', t('r.ofPages', { n: done, total: T }));
+      set('leftToday', done >= T ? t('r.finished') : daily ? pagesToday(daily) : '');
+      set('oneLeft', pagesToday(1));
+      set('streak', t('r.streak'));
+      light(widgetBars, frac);
+      widgets.style.setProperty('--done', frac.toFixed(3));
     }
     spinnable(stage);
     let seen = false, latest = null, screens = 0;
@@ -416,8 +449,7 @@
       set('today', today);
       set('pct', Math.round(frac * 100) + '%');
       set('exact', (frac * 100).toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US', { maximumFractionDigits: 1 }) + '%');
-      const lit = Math.round(frac * BARS);
-      [...bars.children].forEach((bar, i) => { bar.className = i < lit ? 'on' : ''; if (i === lit - 1 && frac < 1) bar.classList.add('now'); });
+      light(bars, frac);
       stage.style.setProperty('--done', frac.toFixed(3));
       stage.dataset.shelf = frac >= 1 ? 'full' : frac >= .5 ? 'half' : frac > 0 ? 'few' : 'empty';
     }

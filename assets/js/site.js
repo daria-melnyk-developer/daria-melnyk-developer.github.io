@@ -212,15 +212,19 @@
 
     const CAPACITY_KWH = 5.12;      // Marstek Venus E
     const LOAD_W = 410;             // house load on the backup output
-    const SPEED = 900;              // simulated seconds per real second while on battery (15 min per second)
+    const RESERVE = .12;            // the station keeps this charge, so the app doesn't count it
+    // The outage runs fast until the moment on the phone's screenshots (61 %, 1 h 12 min without power) and stops there,
+    // so the card and the phone show the same numbers. Change these together with the screenshots
+    const SHOT = { charge: .61, elapsed: 72 * 60 };
+    const REWIND_S = 3;             // real seconds from the start of the outage to that moment
     const ring = $('#w-ring'), C = 2 * Math.PI * 50;
     const toast = $('#w-toast');
-    let outage = false, charge = 1, outageStart = 0, simElapsed = 0, lastTick = 0, toastTimer = 0, raf = 0;
+    let outage = false, charge = 1, chargeAtStart = 1, simElapsed = 0, lastTick = 0, toastTimer = 0, raf = 0;
 
     const fmtDur = sec => {
       sec = Math.max(0, Math.round(sec));
       const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
-      if (hh) return `${hh} ${t('unit.h')} ${String(mm).padStart(2, '0')} ${t('unit.m')}`;
+      if (hh) return `${hh} ${t('unit.h')} ${mm} ${t('unit.m')}`;
       if (mm) return `${mm} ${t('unit.m')} ${String(ss).padStart(2, '0')} ${t('unit.s')}`;
       return `${ss} ${t('unit.s')}`;
     };
@@ -234,7 +238,7 @@
       $('#w-home-w').textContent = LOAD_W + ' ' + t('unit.w');
       $('#w-backup').textContent = LOAD_W + ' ' + t('unit.w');
       $('#w-out').textContent = outage ? fmtDur(simElapsed) : '—';
-      const hoursLeft = (CAPACITY_KWH * charge * 1000) / LOAD_W;
+      const hoursLeft = (CAPACITY_KWH * (charge - RESERVE) * 1000) / LOAD_W;
       $('#w-left').textContent = outage ? '≈ ' + fmtDur(hoursLeft * 3600) : '—';
       $('#w-status').textContent = t(outage ? 'w.onBattery' : 'w.onGrid');
       $('#w-toggle-label').textContent = t(outage ? 'w.turnOn' : 'w.turnOff');
@@ -256,10 +260,10 @@
       if (!outage) return;
       const dt = Math.min(.25, (now - lastTick) / 1000);
       lastTick = now;
-      simElapsed += dt * SPEED;
-      charge = Math.max(.08, charge - (LOAD_W * dt * SPEED / 3600) / (CAPACITY_KWH * 1000));
+      simElapsed = Math.min(SHOT.elapsed, simElapsed + dt * SHOT.elapsed / REWIND_S);
+      charge = chargeAtStart + (SHOT.charge - chargeAtStart) * simElapsed / SHOT.elapsed;
       render();
-      raf = requestAnimationFrame(tick);
+      if (simElapsed < SHOT.elapsed) raf = requestAnimationFrame(tick);
     }
 
     function recharge() {
@@ -278,6 +282,7 @@
       section.classList.toggle('outage', outage);
       if (outage) {
         simElapsed = 0;
+        chargeAtStart = charge;
         lastTick = performance.now();
         notify(t('w.lostTitle'), t('w.lostBody', { pct: Math.round(charge * 100) }));
         raf = requestAnimationFrame(tick);
